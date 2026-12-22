@@ -4,7 +4,7 @@
 //   s      scan for cameras
 //   l      list stored cameras
 //   p<n>   pair found camera n (number from the scan results)
-//   c      connect to the last used camera, or another stored camera in range
+//   c      connect to the last used camera
 //   c<n>   connect to stored camera n (number from the stored list)
 //   f<n>   forget stored camera n (number from the stored list)
 //   r      toggle recording
@@ -41,7 +41,7 @@ void printHelp()
   Serial.println("  s     scan for cameras");
   Serial.println("  l     list stored cameras");
   Serial.println("  p<n>  pair found camera n (number from the scan results)");
-  Serial.println("  c     connect to the last used camera, or another stored camera in range");
+  Serial.println("  c     connect to the last used camera");
   Serial.println("  c<n>  connect to stored camera n (number from the stored list)");
   Serial.println("  f<n>  forget stored camera n (number from the stored list)");
   Serial.println("  r     toggle recording");
@@ -137,8 +137,6 @@ void setup()
   BMDConnection.setPinCodeCallback(readPin);
   BMDConnection.setConnectingCallback(connecting);
   BMDConnection.setConnectResultCallback(connectResult);
-  // Let c without a number try the other stored cameras in range when the last used camera is not reachable
-  BMDConnection.setFallbackToOtherCameras(true);
   BMDConnection.begin(deviceName);
   listStored();
   printHelp();
