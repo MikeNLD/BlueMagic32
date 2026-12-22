@@ -16,7 +16,6 @@ static BLEUUID Timecode("6D8F2110-86F1-41BF-9AFB-451D87E976C8");
 static BLEUUID CameraStatus("7FE8691D-95DC-4FC5-8ABD-CA74339B51B9");
 static BLEUUID DeviceName("FFAC0C52-C9FB-41A0-B063-CC76282EB89C");
 
-static BLEUUID ServiceId("00001800-0000-1000-8000-00805f9b34fb");
 static BLEUUID BmdCameraService("291D567A-6D75-11E6-8B77-86F30CA893D3");
 
 static void cameraStatusNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uint8_t *pData, size_t length, bool isNotify)
@@ -171,7 +170,6 @@ struct FoundCamera
   BLEAddress address;
   char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1];
   int rssi;
-  bool blackmagicService;
 };
 
 static FoundCamera foundCameras[BLUEMAGIC_MAX_FOUND_CAMERAS];
@@ -220,45 +218,19 @@ class MyAdvertisedDeviceCallbacks : public BLEAdvertisedDeviceCallbacks
       }
     }
 
-    if (!advertisedDevice.haveServiceUUID())
+    if (!advertisedDevice.haveServiceUUID() || !advertisedDevice.isAdvertisingService(BmdCameraService) ||
+        foundCount >= BLUEMAGIC_MAX_FOUND_CAMERAS)
     {
       return;
     }
 
-    bool blackmagic = advertisedDevice.isAdvertisingService(BmdCameraService);
-    if (!blackmagic && !advertisedDevice.isAdvertisingService(ServiceId))
-    {
-      return;
-    }
-
-    int slot = -1;
-    if (foundCount < BLUEMAGIC_MAX_FOUND_CAMERAS)
-    {
-      slot = foundCount++;
-    }
-    else if (blackmagic)
-    {
-      for (uint8_t i = 0; i < foundCount && slot < 0; i++)
-      {
-        if (!foundCameras[i].blackmagicService)
-        {
-          slot = i;
-        }
-      }
-    }
-    if (slot < 0)
-    {
-      return;
-    }
-
-    FoundCamera &camera = foundCameras[slot];
+    FoundCamera &camera = foundCameras[foundCount++];
     camera.address = address;
     camera.name[0] = '\0';
     camera.rssi = -127;
-    camera.blackmagicService = blackmagic;
     update(camera, advertisedDevice);
 
-    if (blackmagic && stopAtFirstCamera)
+    if (stopAtFirstCamera)
     {
       advertisedDevice.getScan()->stop();
     }
@@ -458,24 +430,6 @@ void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stop
   _bleScan->setActiveScan(active);
   _bleScan->start(seconds);
   _bleScan->clearResults();
-
-  bool anyBlackmagic = false;
-  for (uint8_t i = 0; i < foundCount; i++)
-  {
-    anyBlackmagic |= foundCameras[i].blackmagicService;
-  }
-  if (anyBlackmagic)
-  {
-    uint8_t kept = 0;
-    for (uint8_t i = 0; i < foundCount; i++)
-    {
-      if (foundCameras[i].blackmagicService)
-      {
-        foundCameras[kept++] = foundCameras[i];
-      }
-    }
-    foundCount = kept;
-  }
 
   for (uint8_t i = 1; i < foundCount; i++)
   {
