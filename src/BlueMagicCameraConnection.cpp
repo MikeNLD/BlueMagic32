@@ -180,6 +180,7 @@ static bool stopAtFirstCamera = false;
 static PinCodeCallback pinCodeCallback = nullptr;
 static CameraPinCodeCallback cameraPinCodeCallback = nullptr;
 static ConnectingCallback connectingCallback = nullptr;
+static ConnectResultCallback connectResultCallback = nullptr;
 static String pendingCameraName;
 static String pendingCameraAddress;
 static BlueMagicCameraConnection *activeConnection = nullptr;
@@ -548,6 +549,19 @@ void BlueMagicCameraConnection::setConnectingCallback(ConnectingCallback callbac
   connectingCallback = callback;
 }
 
+void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultCallback callback)
+{
+  connectResultCallback = callback;
+}
+
+void BlueMagicCameraConnection::announceResult(const String &name, const String &address, bool connected)
+{
+  if (connectResultCallback)
+  {
+    connectResultCallback(name, address, connected);
+  }
+}
+
 void BlueMagicCameraConnection::announceConnecting(const String &name, const String &address)
 {
   pendingCameraName = name;
@@ -907,6 +921,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
   announceConnecting(camera.name[0] != '\0' ? String(camera.name) : camera.address.toString(), camera.address.toString());
   if (!connectToServer(camera.address))
   {
+    announceResult(pendingCameraName, pendingCameraAddress, false);
     return nullptr;
   }
 
@@ -921,6 +936,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
     _authFailures[_connectedIndex] = 0;
   }
   _pendingIndex = _connectedIndex;
+  announceResult(_connectedIndex >= 0 ? cameraName(_connectedIndex) : pendingCameraName, pendingCameraAddress, true);
   return _cameraControl;
 }
 
@@ -946,6 +962,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   announceConnecting(cameraName(index), cameraAddress(index));
   if (!connectToServer(cameraBLEAddress(index)))
   {
+    announceResult(pendingCameraName, pendingCameraAddress, false);
     return false;
   }
   if (_cameras[index].name[0] == '\0')
@@ -955,6 +972,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   }
   _connectedIndex = index;
   markUsed(index);
+  announceResult(cameraName(index), cameraAddress(index), true);
   return true;
 }
 

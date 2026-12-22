@@ -45,6 +45,7 @@ struct BlueMagicCameraRecord
 typedef std::function<uint32_t()> PinCodeCallback;
 typedef std::function<uint32_t(const String &cameraName, const String &cameraAddress)> CameraPinCodeCallback;
 typedef std::function<void(const String &cameraName, const String &cameraAddress)> ConnectingCallback;
+typedef std::function<void(const String &cameraName, const String &cameraAddress, bool connected)> ConnectResultCallback;
 
 class BlueMagicClientCallbacks;
 
@@ -89,6 +90,7 @@ public:
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);
   void setConnectingCallback(ConnectingCallback callback);
+  void setConnectResultCallback(ConnectResultCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
 
@@ -147,6 +149,7 @@ private:
   bool connectToCamera(uint8_t index);
   String readCameraName();
   void announceConnecting(const String &name, const String &address);
+  void announceResult(const String &name, const String &address, bool connected);
   void onAuthenticationResult(bool success, int reason, bool keyMissing);
   void runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);
 };
