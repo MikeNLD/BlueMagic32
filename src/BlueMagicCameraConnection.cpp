@@ -418,12 +418,12 @@ void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stop
 {
   foundCount = 0;
   stopAtFirstCamera = stopAtFirst;
-  _bleScan = BLEDevice::getScan();
-  _bleScan->clearResults();
-  _bleScan->setAdvertisedDeviceCallbacks(&advertisedDeviceCallbacks);
-  _bleScan->setActiveScan(active);
-  _bleScan->start(seconds);
-  _bleScan->clearResults();
+  BLEScan *bleScan = BLEDevice::getScan();
+  bleScan->clearResults();
+  bleScan->setAdvertisedDeviceCallbacks(&advertisedDeviceCallbacks);
+  bleScan->setActiveScan(active);
+  bleScan->start(seconds);
+  bleScan->clearResults();
 
   for (uint8_t i = 1; i < foundCount; i++)
   {

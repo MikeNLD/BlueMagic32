@@ -146,8 +146,6 @@ private:
 
   BLERemoteCharacteristic *_outgoingCameraControl = nullptr;
 
-  BLEScan *_bleScan = nullptr;
-
   BlueMagicCameraController *_cameraControl = nullptr;
 
   bool connectToServer(BLEAddress address);
