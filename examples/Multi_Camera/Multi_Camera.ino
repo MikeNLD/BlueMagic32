@@ -54,6 +54,11 @@ void scan()
   }
 }
 
+void connecting(const String &cameraName, const String &cameraAddress)
+{
+  Serial.printf("Connecting to %s (%s)...\n", cameraName.c_str(), cameraAddress.c_str());
+}
+
 void report(BlueMagicCameraController *control)
 {
   if (control != nullptr)
@@ -71,6 +76,7 @@ void setup()
 {
   Serial.begin(115200);
   BMDConnection.setPinCodeCallback(readPin);
+  BMDConnection.setConnectingCallback(connecting);
   BMDConnection.begin("BlueMagic32");
   listStored();
   Serial.println("Commands: s, l, p<n>, c<n>, f<n>, r, d, x");
