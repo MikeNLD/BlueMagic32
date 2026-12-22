@@ -94,6 +94,7 @@ public:
   void setConnectResultCallback(ConnectResultCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
+  void setFallbackToOtherCameras(bool enabled);
 
 private:
   friend class BlueMagicClientCallbacks;
@@ -115,6 +116,7 @@ private:
   int _connectedIndex = -1;
   uint32_t _connectTimeout = 10000;
   uint8_t _maxAuthFailures = 3;
+  bool _fallbackToOtherCameras = false;
   volatile uint8_t _authFailures[BLUEMAGIC_MAX_CAMERAS] = {0};
   volatile int _pendingIndex = -1;
 

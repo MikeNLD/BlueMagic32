@@ -160,7 +160,11 @@ BMDControl->custom(data, 12);
 
 #### Connection Management
 
-`connect()` pairs the strongest camera in range the first time and afterwards reconnects to the most recently used camera. If that camera is not reachable, the other stored cameras in range are tried.
+`connect()` pairs the strongest camera in range the first time and afterwards reconnects to the most recently used camera. To also try the other stored cameras in range when that camera is not reachable, enable the fallback:
+
+```
+BMDConnection.setFallbackToOtherCameras(true);
+```
 
 #### Multiple Cameras
 
@@ -251,6 +255,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void setConnectResultCallback(ConnectResultCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
+  void setFallbackToOtherCameras(bool enabled);
 ```
 
 #### Controller Methods

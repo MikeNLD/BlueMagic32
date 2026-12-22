@@ -602,6 +602,11 @@ void BlueMagicCameraConnection::setMaxAuthFailures(uint8_t failures)
   _maxAuthFailures = failures;
 }
 
+void BlueMagicCameraConnection::setFallbackToOtherCameras(bool enabled)
+{
+  _fallbackToOtherCameras = enabled;
+}
+
 void BlueMagicCameraConnection::onAuthenticationResult(bool success, int reason, bool keyMissing)
 {
   _authenticationState = success ? AUTHENTICATION_SUCCEEDED : AUTHENTICATION_FAILED;
@@ -872,7 +877,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
     return _cameraControl;
   }
 
-  if (_cameraCount > 1)
+  if (_fallbackToOtherCameras && _cameraCount > 1)
   {
     runScan(true, 3, false);
     for (uint8_t i = 0; i < foundCount; i++)
