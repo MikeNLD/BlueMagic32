@@ -10,6 +10,8 @@
 //   d      disconnect
 //   x      forget all cameras
 
+const char *deviceName = "BlueMagic32";
+
 uint32_t readPin(const String &cameraName, const String &cameraAddress)
 {
   Serial.printf("Enter the 6 digit PIN shown on %s (%s): ", cameraName.c_str(), cameraAddress.c_str());
@@ -90,6 +92,31 @@ void connectResult(const String &cameraName, const String &cameraAddress, bool c
   }
 }
 
+bool isFoundCamera(int index)
+{
+  if (index >= 0 && index < BMDConnection.foundCameraCount())
+  {
+    return true;
+  }
+  Serial.printf("No found camera %d (%d found, use s to scan)\n", index, BMDConnection.foundCameraCount());
+  return false;
+}
+
+bool isStoredCamera(int index)
+{
+  if (index >= 0 && index < BMDConnection.cameraCount())
+  {
+    return true;
+  }
+  Serial.printf("No stored camera %d (%d stored, use l to list them)\n", index, BMDConnection.cameraCount());
+  return false;
+}
+
+void remindCameraPairing()
+{
+  Serial.printf("Also remove \"%s\" from the paired devices on the camera, otherwise pairing again fails.\n", deviceName);
+}
+
 void report(BlueMagicCameraController *control)
 {
   if (control != nullptr)
@@ -108,7 +135,7 @@ void setup()
   BMDConnection.setPinCodeCallback(readPin);
   BMDConnection.setConnectingCallback(connecting);
   BMDConnection.setConnectResultCallback(connectResult);
-  BMDConnection.begin("BlueMagic32");
+  BMDConnection.begin(deviceName);
   listStored();
   printHelp();
 }
@@ -138,14 +165,24 @@ void loop()
     listStored();
     break;
   case 'p':
-    report(BMDConnection.pair(index));
+    if (isFoundCamera(index))
+    {
+      report(BMDConnection.pair(index));
+    }
     break;
   case 'c':
-    report(BMDConnection.connect(index));
+    if (isStoredCamera(index))
+    {
+      report(BMDConnection.connect(index));
+    }
     break;
   case 'f':
-    BMDConnection.forgetCamera(index);
-    listStored();
+    if (isStoredCamera(index))
+    {
+      BMDConnection.forgetCamera(index);
+      remindCameraPairing();
+      listStored();
+    }
     break;
   case 'r':
     if (BMDConnection.available())
@@ -163,6 +200,7 @@ void loop()
     break;
   case 'x':
     BMDConnection.clearPairing();
+    remindCameraPairing();
     listStored();
     break;
   default:
