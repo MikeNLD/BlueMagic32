@@ -1132,8 +1132,6 @@ void BlueMagicCameraConnection::clearPairing()
   esp_ble_get_bond_device_list(&dev_num, dev_list);
   for (int i = 0; i < dev_num; i++)
   {
-    BLEAddress baddr = BLEAddress(dev_list[i].bd_addr);
-    Serial.println(baddr.toString().c_str());
     esp_ble_remove_bond_device(dev_list[i].bd_addr);
   }
 
