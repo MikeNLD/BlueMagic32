@@ -605,6 +605,13 @@ void BlueMagicCameraConnection::setMaxAuthFailures(uint8_t failures)
 void BlueMagicCameraConnection::onAuthenticationResult(bool success, int reason, bool keyMissing)
 {
   _authenticationState = success ? AUTHENTICATION_SUCCEEDED : AUTHENTICATION_FAILED;
+  if (!success)
+  {
+    Serial.printf("Pairing with %s failed (reason %d, 0x%x)%s.\n", pendingCameraName.c_str(), reason, reason,
+                  keyMissing ? ": the pairing keys no longer match" : "");
+    Serial.printf("If the camera still lists \"%s\" as a paired device, remove it there and pair again.\n", _name.c_str());
+  }
+
   int index = _pendingIndex;
   if (index < 0 || index >= _cameraCount)
   {
@@ -615,8 +622,6 @@ void BlueMagicCameraConnection::onAuthenticationResult(bool success, int reason,
     _authFailures[index] = 0;
     return;
   }
-  Serial.printf("Authentication with camera %d failed, reason %d (0x%x)%s\n", index, reason, reason,
-                keyMissing ? ", camera no longer knows this device" : "");
   if (keyMissing && _authFailures[index] < 255)
   {
     _authFailures[index] = _authFailures[index] + 1;
