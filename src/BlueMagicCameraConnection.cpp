@@ -175,25 +175,6 @@ static ConnectingCallback connectingCallback = nullptr;
 static ConnectResultCallback connectResultCallback = nullptr;
 static ConnectResultReasonCallback connectResultReasonCallback = nullptr;
 
-const char *BlueMagicConnectResultName(BlueMagicConnectResult result)
-{
-  switch (result)
-  {
-  case BlueMagicConnectResult::CONNECTED:
-    return "connected";
-  case BlueMagicConnectResult::NO_CAMERA:
-    return "no camera to connect to";
-  case BlueMagicConnectResult::UNREACHABLE:
-    return "camera not reachable";
-  case BlueMagicConnectResult::NOT_A_CAMERA:
-    return "not a Blackmagic camera";
-  case BlueMagicConnectResult::PAIRING_FAILED:
-    return "pairing failed";
-  case BlueMagicConnectResult::DISCONNECTED:
-    return "disconnected while connecting";
-  }
-  return "unknown";
-}
 static String pendingCameraName;
 static String pendingCameraAddress;
 static BlueMagicCameraConnection *activeConnection = nullptr;
@@ -550,6 +531,26 @@ void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultReasonCall
 {
   connectResultReasonCallback = callback;
   connectResultCallback = nullptr;
+}
+
+const char *BlueMagicConnectResultName(BlueMagicConnectResult result)
+{
+  switch (result)
+  {
+  case BlueMagicConnectResult::CONNECTED:
+    return "connected";
+  case BlueMagicConnectResult::NO_CAMERA:
+    return "no camera to connect to";
+  case BlueMagicConnectResult::UNREACHABLE:
+    return "camera not reachable";
+  case BlueMagicConnectResult::NOT_A_CAMERA:
+    return "not a Blackmagic camera";
+  case BlueMagicConnectResult::PAIRING_FAILED:
+    return "pairing failed";
+  case BlueMagicConnectResult::DISCONNECTED:
+    return "disconnected while connecting";
+  }
+  return "unknown";
 }
 
 BlueMagicConnectResult BlueMagicCameraConnection::lastConnectResult()
