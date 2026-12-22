@@ -207,6 +207,23 @@ BMDConnection.setConnectResultCallback([](const String &name, const String &addr
 });
 ```
 
+To know why an attempt failed, use the variant that passes the result, or call `lastConnectResult()` after `connect()`, `connect(index)` or `pair()`:
+
+```
+BMDConnection.setConnectResultCallback([](const String &name, const String &address, BlueMagicConnectResult result) {
+    Serial.printf("%s: %s\n", name.c_str(), BlueMagicConnectResultName(result));
+});
+```
+
+| Result | Meaning |
+| --- | --- |
+| `CONNECTED` | Connected and paired |
+| `NO_CAMERA` | No stored or found camera to connect to |
+| `UNREACHABLE` | The camera did not answer: switched off, out of range or connected to another device |
+| `NOT_A_CAMERA` | The device has no Blackmagic camera service |
+| `PAIRING_FAILED` | Pairing or encryption failed or did not finish, for example because the camera still has an old pairing |
+| `DISCONNECTED` | The connection dropped while connecting |
+
 When a camera no longer knows the ESP32 (its pairing was removed on the camera), the ESP32 pairs again after 3 failed attempts. Change this with `setMaxAuthFailures(n)`; 0 disables it.
 
 To forget all cameras call `BMDConnection.clearPairing();` and clear the paired devices on your cameras.
@@ -247,12 +264,14 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void forgetCamera(uint8_t index);
 
   bool available();
+  BlueMagicConnectResult lastConnectResult();
   int connectedIndex();
 
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);
   void setConnectingCallback(ConnectingCallback callback);
   void setConnectResultCallback(ConnectResultCallback callback);
+  void setConnectResultCallback(ConnectResultReasonCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
   void setFallbackToOtherCameras(bool enabled);

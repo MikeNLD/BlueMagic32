@@ -82,15 +82,15 @@ void connecting(const String &cameraName, const String &cameraAddress)
   Serial.printf("Connecting to %s (%s)...\n", cameraName.c_str(), cameraAddress.c_str());
 }
 
-void connectResult(const String &cameraName, const String &cameraAddress, bool connected)
+void connectResult(const String &cameraName, const String &cameraAddress, BlueMagicConnectResult result)
 {
-  if (connected)
+  if (result == BlueMagicConnectResult::CONNECTED)
   {
     Serial.printf("Connected to %s (stored camera %d)\n", cameraName.c_str(), BMDConnection.connectedIndex());
   }
   else
   {
-    Serial.printf("Could not connect to %s\n", cameraName.c_str());
+    Serial.printf("Could not connect to %s: %s\n", cameraName.c_str(), BlueMagicConnectResultName(result));
   }
 }
 
