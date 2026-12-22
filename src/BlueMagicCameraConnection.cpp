@@ -663,7 +663,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   BLERemoteCharacteristic *deviceName = pRemoteService->getCharacteristic(DeviceName);
   if (deviceName != nullptr)
   {
-    deviceName->writeValue(_name.c_str(), _name.length());
+    deviceName->writeValue(_name, true);
   }
 
   _outgoingCameraControl = findCharacteristic(pRemoteService, OutgoingCameraControl);
