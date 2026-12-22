@@ -17,18 +17,23 @@ uint32_t readPin(const String &cameraName, const String &cameraAddress)
 {
   Serial.printf("Enter the 6 digit PIN shown on %s (%s): ", cameraName.c_str(), cameraAddress.c_str());
   uint32_t pin = 0;
-  char ch = 0;
-  while (ch != '\n')
+  uint8_t digits = 0;
+  while (true)
   {
     while (!Serial.available())
     {
       delay(1);
     }
-    ch = Serial.read();
+    char ch = Serial.read();
     if (ch >= '0' && ch <= '9')
     {
       pin = pin * 10 + (ch - '0');
+      digits++;
       Serial.print(ch);
+    }
+    else if ((ch == '\n' || ch == '\r') && digits > 0)
+    {
+      break;
     }
   }
   Serial.println();

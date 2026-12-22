@@ -259,23 +259,29 @@ class MySecurity : public BLESecurityCallbacks
       return pinCodeCallback();
     }
 
-    // code snippet from jeppo7745 https://www.instructables.com/id/Magic-Button-4k-the-20USD-BMPCC4k-Remote/
+    // based on a code snippet from jeppo7745 https://www.instructables.com/id/Magic-Button-4k-the-20USD-BMPCC4k-Remote/
     Serial.println("---> PLEASE ENTER 6 DIGIT PIN (end with ENTER) : ");
-    int pinCode = 0;
-    char ch;
-    do
+    uint32_t pinCode = 0;
+    uint8_t digits = 0;
+    while (true)
     {
       while (!Serial.available())
       {
         vTaskDelay(1);
       }
-      ch = Serial.read();
+      char ch = Serial.read();
       if (ch >= '0' && ch <= '9')
       {
         pinCode = pinCode * 10 + (ch - '0');
+        digits++;
         Serial.print(ch);
       }
-    } while ((ch != '\n'));
+      else if ((ch == '\n' || ch == '\r') && digits > 0)
+      {
+        break;
+      }
+    }
+    Serial.println();
     return pinCode;
   }
 
