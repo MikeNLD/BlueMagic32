@@ -298,11 +298,6 @@ class MySecurity : public BLESecurityCallbacks
     return pinCode;
   }
 
-  void onPassKeyNotify(uint32_t pass_key)
-  {
-    pass_key + 1;
-  }
-
   bool onConfirmPIN(uint32_t pin)
   {
     return true;
