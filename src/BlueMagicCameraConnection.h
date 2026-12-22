@@ -42,10 +42,23 @@ struct BlueMagicCameraRecord
   uint32_t lastUsed;
 };
 
+enum class BlueMagicConnectResult : uint8_t
+{
+  CONNECTED,
+  NO_CAMERA,
+  UNREACHABLE,
+  NOT_A_CAMERA,
+  PAIRING_FAILED,
+  DISCONNECTED
+};
+
+const char *BlueMagicConnectResultName(BlueMagicConnectResult result);
+
 typedef std::function<uint32_t()> PinCodeCallback;
 typedef std::function<uint32_t(const String &cameraName, const String &cameraAddress)> CameraPinCodeCallback;
 typedef std::function<void(const String &cameraName, const String &cameraAddress)> ConnectingCallback;
 typedef std::function<void(const String &cameraName, const String &cameraAddress, bool connected)> ConnectResultCallback;
+typedef std::function<void(const String &cameraName, const String &cameraAddress, BlueMagicConnectResult result)> ConnectResultReasonCallback;
 
 class BlueMagicClientCallbacks;
 
@@ -86,12 +99,14 @@ public:
   void forgetCamera(uint8_t index);
 
   bool available();
+  BlueMagicConnectResult lastConnectResult();
   int connectedIndex();
 
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);
   void setConnectingCallback(ConnectingCallback callback);
   void setConnectResultCallback(ConnectResultCallback callback);
+  void setConnectResultCallback(ConnectResultReasonCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
   void setFallbackToOtherCameras(bool enabled);
@@ -117,6 +132,7 @@ private:
   uint32_t _connectTimeout = 10000;
   uint8_t _maxAuthFailures = 3;
   bool _fallbackToOtherCameras = false;
+  BlueMagicConnectResult _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
   volatile uint8_t _authFailures[BLUEMAGIC_MAX_CAMERAS] = {0};
   volatile int _pendingIndex = -1;
 
@@ -160,7 +176,7 @@ private:
   bool connectToCamera(uint8_t index);
   String readCameraName();
   void announceConnecting(const String &name, const String &address);
-  void announceResult(const String &name, const String &address, bool connected);
+  void announceResult(const String &name, const String &address);
   void onAuthenticationResult(bool success, int reason, bool keyMissing);
   bool waitForAuthentication();
   void runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);

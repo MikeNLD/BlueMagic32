@@ -181,6 +181,27 @@ static PinCodeCallback pinCodeCallback = nullptr;
 static CameraPinCodeCallback cameraPinCodeCallback = nullptr;
 static ConnectingCallback connectingCallback = nullptr;
 static ConnectResultCallback connectResultCallback = nullptr;
+static ConnectResultReasonCallback connectResultReasonCallback = nullptr;
+
+const char *BlueMagicConnectResultName(BlueMagicConnectResult result)
+{
+  switch (result)
+  {
+  case BlueMagicConnectResult::CONNECTED:
+    return "connected";
+  case BlueMagicConnectResult::NO_CAMERA:
+    return "no camera to connect to";
+  case BlueMagicConnectResult::UNREACHABLE:
+    return "camera not reachable";
+  case BlueMagicConnectResult::NOT_A_CAMERA:
+    return "not a Blackmagic camera";
+  case BlueMagicConnectResult::PAIRING_FAILED:
+    return "pairing failed";
+  case BlueMagicConnectResult::DISCONNECTED:
+    return "disconnected while connecting";
+  }
+  return "unknown";
+}
 static String pendingCameraName;
 static String pendingCameraAddress;
 static BlueMagicCameraConnection *activeConnection = nullptr;
@@ -566,19 +587,42 @@ bool BlueMagicCameraConnection::waitForAuthentication()
   {
     delay(10);
   }
-  return _authenticationState == AUTHENTICATION_SUCCEEDED && _client != nullptr && _client->isConnected();
+  bool linkUp = _client != nullptr && _client->isConnected();
+  if (_authenticationState == AUTHENTICATION_SUCCEEDED && linkUp)
+  {
+    _lastConnectResult = BlueMagicConnectResult::CONNECTED;
+    return true;
+  }
+  _lastConnectResult = (_authenticationState == AUTHENTICATION_FAILED || linkUp) ? BlueMagicConnectResult::PAIRING_FAILED : BlueMagicConnectResult::DISCONNECTED;
+  return false;
 }
 
 void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultCallback callback)
 {
   connectResultCallback = callback;
+  connectResultReasonCallback = nullptr;
 }
 
-void BlueMagicCameraConnection::announceResult(const String &name, const String &address, bool connected)
+void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultReasonCallback callback)
 {
-  if (connectResultCallback)
+  connectResultReasonCallback = callback;
+  connectResultCallback = nullptr;
+}
+
+BlueMagicConnectResult BlueMagicCameraConnection::lastConnectResult()
+{
+  return _lastConnectResult;
+}
+
+void BlueMagicCameraConnection::announceResult(const String &name, const String &address)
+{
+  if (connectResultReasonCallback)
   {
-    connectResultCallback(name, address, connected);
+    connectResultReasonCallback(name, address, _lastConnectResult);
+  }
+  else if (connectResultCallback)
+  {
+    connectResultCallback(name, address, _lastConnectResult == BlueMagicConnectResult::CONNECTED);
   }
 }
 
@@ -664,6 +708,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   if (!_client->connect(address, 0xFF, _connectTimeout))
   {
     Serial.println("Failed to connect to camera");
+    _lastConnectResult = BlueMagicConnectResult::UNREACHABLE;
     setState(CAMERA_DISCONNECTED);
     return false;
   }
@@ -673,6 +718,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   {
     Serial.print("Failed to find our service UUID: ");
     Serial.println(BmdCameraService.toString().c_str());
+    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
     _client->disconnect();
     setState(CAMERA_DISCONNECTED);
     return false;
@@ -689,6 +735,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(OutgoingCameraControl.toString().c_str());
+    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
     _client->disconnect();
     setState(CAMERA_DISCONNECTED);
     return false;
@@ -699,6 +746,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(IncomingCameraControl.toString().c_str());
+    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
     _client->disconnect();
     setState(CAMERA_DISCONNECTED);
     return false;
@@ -710,6 +758,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(Timecode.toString().c_str());
+    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
     _client->disconnect();
     setState(CAMERA_DISCONNECTED);
     return false;
@@ -721,6 +770,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(CameraStatus.toString().c_str());
+    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
     _client->disconnect();
     setState(CAMERA_DISCONNECTED);
     return false;
@@ -862,13 +912,19 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
 {
   if (available())
   {
+    _lastConnectResult = BlueMagicConnectResult::CONNECTED;
     return _cameraControl;
   }
 
   if (_cameraCount == 0)
   {
     scan(true, 5);
-    return foundCount > 0 ? pair(0) : nullptr;
+    if (foundCount == 0)
+    {
+      _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
+      return nullptr;
+    }
+    return pair(0);
   }
 
   int last = lastUsedCamera();
@@ -897,10 +953,12 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect(uint8_t index)
 {
   if (index >= _cameraCount)
   {
+    _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
     return nullptr;
   }
   if (available() && _connectedIndex == index)
   {
+    _lastConnectResult = BlueMagicConnectResult::CONNECTED;
     return _cameraControl;
   }
   return connectToCamera(index) ? _cameraControl : nullptr;
@@ -924,6 +982,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
 {
   if (foundIndex >= foundCount)
   {
+    _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
     return nullptr;
   }
   FoundCamera camera = foundCameras[foundIndex];
@@ -954,7 +1013,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
   if (!connectToServer(camera.address) || !waitForAuthentication())
   {
     disconnect();
-    announceResult(pendingCameraName, pendingCameraAddress, false);
+    announceResult(pendingCameraName, pendingCameraAddress);
     return nullptr;
   }
 
@@ -969,7 +1028,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
     _authFailures[_connectedIndex] = 0;
   }
   _pendingIndex = _connectedIndex;
-  announceResult(_connectedIndex >= 0 ? cameraName(_connectedIndex) : pendingCameraName, pendingCameraAddress, true);
+  announceResult(_connectedIndex >= 0 ? cameraName(_connectedIndex) : pendingCameraName, pendingCameraAddress);
   return _cameraControl;
 }
 
@@ -977,6 +1036,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
 {
   if (index >= _cameraCount)
   {
+    _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
     return false;
   }
   if (connected() != CAMERA_DISCONNECTED)
@@ -997,7 +1057,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   if (!connectToServer(cameraBLEAddress(index)) || !waitForAuthentication())
   {
     disconnect();
-    announceResult(pendingCameraName, pendingCameraAddress, false);
+    announceResult(pendingCameraName, pendingCameraAddress);
     return false;
   }
   if (_cameras[index].name[0] == '\0')
@@ -1007,7 +1067,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   }
   _connectedIndex = index;
   markUsed(index);
-  announceResult(cameraName(index), cameraAddress(index), true);
+  announceResult(cameraName(index), cameraAddress(index));
   return true;
 }
 
