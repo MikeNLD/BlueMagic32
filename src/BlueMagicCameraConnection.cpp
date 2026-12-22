@@ -466,6 +466,21 @@ void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stop
     }
     foundCameras[j + 1] = camera;
   }
+
+  bool namesChanged = false;
+  for (uint8_t i = 0; i < foundCount; i++)
+  {
+    int stored = findCamera(foundCameras[i].address);
+    if (stored >= 0 && _cameras[stored].name[0] == '\0' && foundCameras[i].name[0] != '\0')
+    {
+      strncpy(_cameras[stored].name, foundCameras[i].name, BLUEMAGIC_CAMERA_NAME_LENGTH);
+      namesChanged = true;
+    }
+  }
+  if (namesChanged)
+  {
+    saveCameras();
+  }
 }
 
 uint8_t BlueMagicCameraConnection::foundCameraCount()
@@ -807,7 +822,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
 
   if (_cameraCount == 0)
   {
-    scan(false, 5);
+    scan(true, 5);
     return foundCount > 0 ? pair(0) : nullptr;
   }
 
@@ -819,7 +834,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
 
   if (_cameraCount > 1)
   {
-    runScan(false, 3, false);
+    runScan(true, 3, false);
     for (uint8_t i = 0; i < foundCount; i++)
     {
       int stored = findCamera(foundCameras[i].address);
