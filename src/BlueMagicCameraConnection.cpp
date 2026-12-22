@@ -179,6 +179,7 @@ static uint8_t foundCount = 0;
 static bool stopAtFirstCamera = false;
 static PinCodeCallback pinCodeCallback = nullptr;
 static CameraPinCodeCallback cameraPinCodeCallback = nullptr;
+static ConnectingCallback connectingCallback = nullptr;
 static String pendingCameraName;
 static String pendingCameraAddress;
 static BlueMagicCameraConnection *activeConnection = nullptr;
@@ -527,6 +528,21 @@ void BlueMagicCameraConnection::setPinCodeCallback(CameraPinCodeCallback callbac
   pinCodeCallback = nullptr;
 }
 
+void BlueMagicCameraConnection::setConnectingCallback(ConnectingCallback callback)
+{
+  connectingCallback = callback;
+}
+
+void BlueMagicCameraConnection::announceConnecting(const String &name, const String &address)
+{
+  pendingCameraName = name;
+  pendingCameraAddress = address;
+  if (connectingCallback)
+  {
+    connectingCallback(name, address);
+  }
+}
+
 void BlueMagicCameraConnection::setConnectTimeout(uint32_t milliseconds)
 {
   _connectTimeout = milliseconds;
@@ -873,8 +889,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
 
   BlueMagicState::getInstance()->reset();
   _pendingIndex = -1;
-  pendingCameraName = camera.name[0] != '\0' ? String(camera.name) : camera.address.toString();
-  pendingCameraAddress = camera.address.toString();
+  announceConnecting(camera.name[0] != '\0' ? String(camera.name) : camera.address.toString(), camera.address.toString());
   if (!connectToServer(camera.address))
   {
     return nullptr;
@@ -913,8 +928,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   }
   BlueMagicState::getInstance()->reset();
   _pendingIndex = index;
-  pendingCameraName = cameraName(index);
-  pendingCameraAddress = cameraAddress(index);
+  announceConnecting(cameraName(index), cameraAddress(index));
   if (!connectToServer(cameraBLEAddress(index)))
   {
     return false;
