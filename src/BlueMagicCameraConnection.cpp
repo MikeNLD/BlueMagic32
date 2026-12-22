@@ -933,6 +933,11 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   {
     return false;
   }
+  if (_cameras[index].name[0] == '\0')
+  {
+    String name = readCameraName();
+    strncpy(_cameras[index].name, name.c_str(), BLUEMAGIC_CAMERA_NAME_LENGTH);
+  }
   _connectedIndex = index;
   markUsed(index);
   return true;
