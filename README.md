@@ -195,6 +195,14 @@ BMDConnection.setConnectingCallback([](const String &name, const String &address
 });
 ```
 
+To report whether each attempt succeeded, set a connect result callback:
+
+```
+BMDConnection.setConnectResultCallback([](const String &name, const String &address, bool connected) {
+    Serial.printf("%s %s\n", connected ? "Connected to" : "Could not connect to", name.c_str());
+});
+```
+
 When a camera no longer knows the ESP32 (its pairing was removed on the camera), the ESP32 pairs again after 3 failed attempts. Change this with `setMaxAuthFailures(n)`; 0 disables it.
 
 To forget all cameras call `BMDConnection.clearPairing();` and clear the paired devices on your cameras.
@@ -239,6 +247,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);
   void setConnectingCallback(ConnectingCallback callback);
+  void setConnectResultCallback(ConnectResultCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
 ```
