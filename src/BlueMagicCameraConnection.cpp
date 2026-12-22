@@ -832,6 +832,10 @@ int BlueMagicCameraConnection::addCamera(BLEAddress address, String name)
 
 void BlueMagicCameraConnection::markUsed(uint8_t index)
 {
+  if (_cameras[index].lastUsed != 0 && _cameras[index].lastUsed == _useCounter)
+  {
+    return;
+  }
   _cameras[index].lastUsed = ++_useCounter;
   saveCameras();
 }
@@ -991,7 +995,11 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   if (_cameras[index].name[0] == '\0')
   {
     String name = readCameraName();
-    strncpy(_cameras[index].name, name.c_str(), BLUEMAGIC_CAMERA_NAME_LENGTH);
+    if (name.length() > 0)
+    {
+      strncpy(_cameras[index].name, name.c_str(), BLUEMAGIC_CAMERA_NAME_LENGTH);
+      saveCameras();
+    }
   }
   _connectedIndex = index;
   markUsed(index);
