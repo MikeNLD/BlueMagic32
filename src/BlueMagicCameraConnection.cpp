@@ -559,6 +559,16 @@ void BlueMagicCameraConnection::setConnectingCallback(ConnectingCallback callbac
   connectingCallback = callback;
 }
 
+bool BlueMagicCameraConnection::waitForAuthentication()
+{
+  unsigned long start = millis();
+  while (_authenticationState == AUTHENTICATION_PENDING && _client != nullptr && _client->isConnected() && millis() - start < 35000)
+  {
+    delay(10);
+  }
+  return _authenticationState == AUTHENTICATION_SUCCEEDED && _client != nullptr && _client->isConnected();
+}
+
 void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultCallback callback)
 {
   connectResultCallback = callback;
@@ -594,6 +604,7 @@ void BlueMagicCameraConnection::setMaxAuthFailures(uint8_t failures)
 
 void BlueMagicCameraConnection::onAuthenticationResult(bool success, int reason, bool keyMissing)
 {
+  _authenticationState = success ? AUTHENTICATION_SUCCEEDED : AUTHENTICATION_FAILED;
   int index = _pendingIndex;
   if (index < 0 || index >= _cameraCount)
   {
@@ -929,8 +940,10 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
   BlueMagicState::getInstance()->reset();
   _pendingIndex = -1;
   announceConnecting(camera.name[0] != '\0' ? String(camera.name) : camera.address.toString(), camera.address.toString());
-  if (!connectToServer(camera.address))
+  _authenticationState = AUTHENTICATION_PENDING;
+  if (!connectToServer(camera.address) || !waitForAuthentication())
   {
+    disconnect();
     announceResult(pendingCameraName, pendingCameraAddress, false);
     return nullptr;
   }
@@ -970,8 +983,10 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   BlueMagicState::getInstance()->reset();
   _pendingIndex = index;
   announceConnecting(cameraName(index), cameraAddress(index));
-  if (!connectToServer(cameraBLEAddress(index)))
+  _authenticationState = AUTHENTICATION_PENDING;
+  if (!connectToServer(cameraBLEAddress(index)) || !waitForAuthentication())
   {
+    disconnect();
     announceResult(pendingCameraName, pendingCameraAddress, false);
     return false;
   }

@@ -118,6 +118,14 @@ private:
   volatile uint8_t _authFailures[BLUEMAGIC_MAX_CAMERAS] = {0};
   volatile int _pendingIndex = -1;
 
+  enum AuthenticationState : uint8_t
+  {
+    AUTHENTICATION_PENDING,
+    AUTHENTICATION_SUCCEEDED,
+    AUTHENTICATION_FAILED
+  };
+  volatile AuthenticationState _authenticationState = AUTHENTICATION_PENDING;
+
   static BLERemoteCharacteristic *_outgoingCameraControl;
   static BLERemoteCharacteristic *_incomingCameraControl;
   static BLERemoteCharacteristic *_timecode;
@@ -152,6 +160,7 @@ private:
   void announceConnecting(const String &name, const String &address);
   void announceResult(const String &name, const String &address, bool connected);
   void onAuthenticationResult(bool success, int reason, bool keyMissing);
+  bool waitForAuthentication();
   void runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);
 };
 
