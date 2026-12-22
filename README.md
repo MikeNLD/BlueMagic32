@@ -225,6 +225,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   String foundCameraAddress(uint8_t index);
   int foundCameraRssi(uint8_t index);
   bool foundCameraIsStored(uint8_t index);
+  int foundCameraStoredIndex(uint8_t index);
 
   BlueMagicCameraController *pair(uint8_t foundIndex);
 

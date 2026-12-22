@@ -519,7 +519,12 @@ int BlueMagicCameraConnection::foundCameraRssi(uint8_t index)
 
 bool BlueMagicCameraConnection::foundCameraIsStored(uint8_t index)
 {
-  return index < foundCount && findCamera(foundCameras[index].address) >= 0;
+  return foundCameraStoredIndex(index) >= 0;
+}
+
+int BlueMagicCameraConnection::foundCameraStoredIndex(uint8_t index)
+{
+  return index < foundCount ? findCamera(foundCameras[index].address) : -1;
 }
 
 int BlueMagicCameraConnection::connected()
