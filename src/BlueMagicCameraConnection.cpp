@@ -657,10 +657,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
   {
     Serial.print("Failed to find our service UUID: ");
     Serial.println(BmdCameraService.toString().c_str());
-    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
-    _client->disconnect();
-    setState(CAMERA_DISCONNECTED);
-    return false;
+    return abortConnection(BlueMagicConnectResult::NOT_A_CAMERA);
   }
 
   BLERemoteCharacteristic *deviceName = pRemoteService->getCharacteristic(DeviceName);
@@ -669,56 +666,41 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
     deviceName->writeValue(_name.c_str(), _name.length());
   }
 
-  _outgoingCameraControl = pRemoteService->getCharacteristic(OutgoingCameraControl);
-  if (_outgoingCameraControl == nullptr)
+  _outgoingCameraControl = findCharacteristic(pRemoteService, OutgoingCameraControl);
+  BLERemoteCharacteristic *incomingCameraControl = findCharacteristic(pRemoteService, IncomingCameraControl);
+  BLERemoteCharacteristic *timecode = findCharacteristic(pRemoteService, Timecode);
+  BLERemoteCharacteristic *cameraStatus = findCharacteristic(pRemoteService, CameraStatus);
+  if (_outgoingCameraControl == nullptr || incomingCameraControl == nullptr || timecode == nullptr || cameraStatus == nullptr)
   {
-    Serial.print("Failed to find our characteristic UUID: ");
-    Serial.println(OutgoingCameraControl.toString().c_str());
-    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
-    _client->disconnect();
-    setState(CAMERA_DISCONNECTED);
-    return false;
+    return abortConnection(BlueMagicConnectResult::NOT_A_CAMERA);
   }
 
-  BLERemoteCharacteristic *incomingCameraControl = pRemoteService->getCharacteristic(IncomingCameraControl);
-  if (incomingCameraControl == nullptr)
-  {
-    Serial.print("Failed to find our characteristic UUID: ");
-    Serial.println(IncomingCameraControl.toString().c_str());
-    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
-    _client->disconnect();
-    setState(CAMERA_DISCONNECTED);
-    return false;
-  }
   incomingCameraControl->registerForNotify(controlNotify, false);
-
-  BLERemoteCharacteristic *timecode = pRemoteService->getCharacteristic(Timecode);
-  if (timecode == nullptr)
-  {
-    Serial.print("Failed to find our characteristic UUID: ");
-    Serial.println(Timecode.toString().c_str());
-    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
-    _client->disconnect();
-    setState(CAMERA_DISCONNECTED);
-    return false;
-  }
   timecode->registerForNotify(timeCodeNotify);
-
-  BLERemoteCharacteristic *cameraStatus = pRemoteService->getCharacteristic(CameraStatus);
-  if (cameraStatus == nullptr)
-  {
-    Serial.print("Failed to find our characteristic UUID: ");
-    Serial.println(CameraStatus.toString().c_str());
-    _lastConnectResult = BlueMagicConnectResult::NOT_A_CAMERA;
-    _client->disconnect();
-    setState(CAMERA_DISCONNECTED);
-    return false;
-  }
   cameraStatus->registerForNotify(cameraStatusNotify);
 
   setState(CAMERA_CONNECTED);
   setController();
   return true;
+}
+
+BLERemoteCharacteristic *BlueMagicCameraConnection::findCharacteristic(BLERemoteService *service, BLEUUID uuid)
+{
+  BLERemoteCharacteristic *characteristic = service->getCharacteristic(uuid);
+  if (characteristic == nullptr)
+  {
+    Serial.print("Failed to find our characteristic UUID: ");
+    Serial.println(uuid.toString().c_str());
+  }
+  return characteristic;
+}
+
+bool BlueMagicCameraConnection::abortConnection(BlueMagicConnectResult result)
+{
+  _lastConnectResult = result;
+  _client->disconnect();
+  setState(CAMERA_DISCONNECTED);
+  return false;
 }
 
 void BlueMagicCameraConnection::setController()
