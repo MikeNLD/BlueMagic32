@@ -4,6 +4,7 @@
 //   s      scan for cameras
 //   l      list stored cameras
 //   p<n>   pair found camera n (number from the scan results)
+//   c      connect to the last used camera, or another stored camera in range
 //   c<n>   connect to stored camera n (number from the stored list)
 //   f<n>   forget stored camera n (number from the stored list)
 //   r      toggle recording
@@ -40,6 +41,7 @@ void printHelp()
   Serial.println("  s     scan for cameras");
   Serial.println("  l     list stored cameras");
   Serial.println("  p<n>  pair found camera n (number from the scan results)");
+  Serial.println("  c     connect to the last used camera, or another stored camera in range");
   Serial.println("  c<n>  connect to stored camera n (number from the stored list)");
   Serial.println("  f<n>  forget stored camera n (number from the stored list)");
   Serial.println("  r     toggle recording");
@@ -171,7 +173,11 @@ void loop()
     }
     break;
   case 'c':
-    if (isStoredCamera(index))
+    if (line.length() == 1)
+    {
+      report(BMDConnection.connect());
+    }
+    else if (isStoredCamera(index))
     {
       report(BMDConnection.connect(index));
     }
