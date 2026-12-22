@@ -4,12 +4,6 @@
 #include <host/ble_store.h>
 #endif
 
-BLERemoteCharacteristic *BlueMagicCameraConnection::_cameraStatus;
-BLERemoteCharacteristic *BlueMagicCameraConnection::_deviceName;
-BLERemoteCharacteristic *BlueMagicCameraConnection::_timecode;
-BLERemoteCharacteristic *BlueMagicCameraConnection::_outgoingCameraControl;
-BLERemoteCharacteristic *BlueMagicCameraConnection::_incomingCameraControl;
-
 static BLEUUID OutgoingCameraControl("5DD3465F-1AEE-4299-8493-D2ECA2F8E1BB");
 static BLEUUID IncomingCameraControl("B864E140-76A0-416A-BF30-5876504537D9");
 static BLEUUID Timecode("6D8F2110-86F1-41BF-9AFB-451D87E976C8");
@@ -636,10 +630,6 @@ void BlueMagicCameraConnection::onCameraDisconnected()
   setState(CAMERA_DISCONNECTED);
   _connectedIndex = -1;
   _outgoingCameraControl = nullptr;
-  _incomingCameraControl = nullptr;
-  _timecode = nullptr;
-  _cameraStatus = nullptr;
-  _deviceName = nullptr;
   if (_cameraControl != nullptr)
   {
     _cameraControl->_cameraControl = nullptr;
@@ -678,10 +668,10 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
     return false;
   }
 
-  _deviceName = pRemoteService->getCharacteristic(DeviceName);
-  if (_deviceName != nullptr)
+  BLERemoteCharacteristic *deviceName = pRemoteService->getCharacteristic(DeviceName);
+  if (deviceName != nullptr)
   {
-    _deviceName->writeValue(_name.c_str(), _name.length());
+    deviceName->writeValue(_name.c_str(), _name.length());
   }
 
   _outgoingCameraControl = pRemoteService->getCharacteristic(OutgoingCameraControl);
@@ -695,8 +685,8 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
     return false;
   }
 
-  _incomingCameraControl = pRemoteService->getCharacteristic(IncomingCameraControl);
-  if (_incomingCameraControl == nullptr)
+  BLERemoteCharacteristic *incomingCameraControl = pRemoteService->getCharacteristic(IncomingCameraControl);
+  if (incomingCameraControl == nullptr)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(IncomingCameraControl.toString().c_str());
@@ -705,10 +695,10 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
     setState(CAMERA_DISCONNECTED);
     return false;
   }
-  _incomingCameraControl->registerForNotify(controlNotify, false);
+  incomingCameraControl->registerForNotify(controlNotify, false);
 
-  _timecode = pRemoteService->getCharacteristic(Timecode);
-  if (_timecode == nullptr)
+  BLERemoteCharacteristic *timecode = pRemoteService->getCharacteristic(Timecode);
+  if (timecode == nullptr)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(Timecode.toString().c_str());
@@ -717,10 +707,10 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
     setState(CAMERA_DISCONNECTED);
     return false;
   }
-  _timecode->registerForNotify(timeCodeNotify);
+  timecode->registerForNotify(timeCodeNotify);
 
-  _cameraStatus = pRemoteService->getCharacteristic(CameraStatus);
-  if (_cameraStatus == nullptr)
+  BLERemoteCharacteristic *cameraStatus = pRemoteService->getCharacteristic(CameraStatus);
+  if (cameraStatus == nullptr)
   {
     Serial.print("Failed to find our characteristic UUID: ");
     Serial.println(CameraStatus.toString().c_str());
@@ -729,7 +719,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address)
     setState(CAMERA_DISCONNECTED);
     return false;
   }
-  _cameraStatus->registerForNotify(cameraStatusNotify);
+  cameraStatus->registerForNotify(cameraStatusNotify);
 
   setState(CAMERA_CONNECTED);
   setController();

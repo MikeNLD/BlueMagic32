@@ -144,11 +144,7 @@ private:
   };
   volatile AuthenticationState _authenticationState = AUTHENTICATION_PENDING;
 
-  static BLERemoteCharacteristic *_outgoingCameraControl;
-  static BLERemoteCharacteristic *_incomingCameraControl;
-  static BLERemoteCharacteristic *_timecode;
-  static BLERemoteCharacteristic *_cameraStatus;
-  static BLERemoteCharacteristic *_deviceName;
+  BLERemoteCharacteristic *_outgoingCameraControl = nullptr;
 
   BLEScan *_bleScan = nullptr;
 
