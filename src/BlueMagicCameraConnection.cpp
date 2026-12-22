@@ -499,6 +499,11 @@ String BlueMagicCameraConnection::foundCameraName(uint8_t index)
   {
     return String(foundCameras[index].name);
   }
+  int stored = findCamera(foundCameras[index].address);
+  if (stored >= 0)
+  {
+    return cameraName(stored);
+  }
   return foundCameras[index].address.toString();
 }
 
