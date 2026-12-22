@@ -151,6 +151,10 @@ uint8_t BlueMagicState::getCameraStatus()
 
 void BlueMagicState::setTimecode(uint8_t H, uint8_t M, uint8_t S, uint8_t f)
 {
+    H %= 100;
+    M %= 100;
+    S %= 100;
+    f %= 100;
     char timecode[12];
     snprintf(timecode, sizeof(timecode), "%02d:%02d:%02d:%02d", H, M, S, f);
     uint32_t timecodeRaw = H * 1000000UL + M * 10000UL + S * 100UL + f;
