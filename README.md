@@ -16,7 +16,7 @@ Bluetooth Camera control apps are great! but whether you need a physical/tactile
 
 ESP32 is a micro-controller from Espressif that can be found in lots of low-cost / pre-made designs and has features like WiFi and Bluetooth!
 
-This library should work with vrtiually any ESP32 device, but for those stepping into the scene for the first time I would highly recommend the [M5StickC](https://m5stack.com/products/stick-c) as this development device comes with a builtin display, buttons, battery and lots more!
+This library should work with virtually any ESP32 device, but for those stepping into the scene for the first time I would highly recommend the [M5StickC](https://m5stack.com/products/stick-c) as this development device comes with a builtin display, buttons, battery and lots more!
 
 [![Early Demo](https://i.vimeocdn.com/video/835307994-15ec876a9098c07fe9444ae9f01e86f0136dbbaa29adf732a05264fbdab01533-d?mw=1700&mh=956&q=70)](https://vimeo.com/376290054)
 
@@ -158,9 +158,11 @@ uint8_t data[12] = {255, 5, 0, 0, 10, 1, 1, 0, 2, 0, 0, 0};
 BMDControl->custom(data, 12);
 ```
 
+The first byte of a command is the destination camera number; 255 addresses all cameras. The built-in commands use 255 unless you set another number with `BMDControl->setCamera(n)`. Data sent with **custom()** is sent unchanged.
+
 #### Connection Management
 
-`connect()` pairs the strongest camera in range the first time and afterwards reconnects to the most recently used camera. To also try the other stored cameras in range when that camera is not reachable, enable the fallback:
+`connect()` pairs the first camera it finds the first time and afterwards reconnects to the most recently used camera. To also try the other stored cameras in range when that camera is not reachable, enable the fallback:
 
 ```
 BMDConnection.setFallbackToOtherCameras(true);
@@ -363,7 +365,7 @@ Included in the library are a couple of basic examples to get you up and running
 
 - _File > Examples > BlueMagic32_
 
-Open them, adjust yoru board settings and upload!
+Open them, adjust your board settings and upload!
 
 ### Basic Remote Trigger
 
