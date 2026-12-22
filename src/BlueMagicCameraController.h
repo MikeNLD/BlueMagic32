@@ -124,6 +124,7 @@ private:
   uint8_t _cameraIndex = 255;
   uint32_t mapFloat(float value);
   bool write(uint8_t *data, size_t len);
+  bool send(uint8_t *data, size_t len);
 };
 
 #endif

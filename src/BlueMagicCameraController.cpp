@@ -74,6 +74,12 @@ void BlueMagicCameraController::setCamera(uint8_t index)
 
 bool BlueMagicCameraController::write(uint8_t *data, size_t len)
 {
+  data[0] = _cameraIndex;
+  return send(data, len);
+}
+
+bool BlueMagicCameraController::send(uint8_t *data, size_t len)
+{
   BLERemoteCharacteristic *characteristic = _cameraControl;
   if (characteristic == nullptr)
   {
@@ -84,7 +90,7 @@ bool BlueMagicCameraController::write(uint8_t *data, size_t len)
 
 void BlueMagicCameraController::custom(uint8_t *data, size_t len)
 {
-  write(data, len);
+  send(data, len);
 }
 
 uint8_t BlueMagicCameraController::getCameraStatus()
