@@ -137,6 +137,8 @@ void setup()
   BMDConnection.setPinCodeCallback(readPin);
   BMDConnection.setConnectingCallback(connecting);
   BMDConnection.setConnectResultCallback(connectResult);
+  // Let c without a number try the other stored cameras in range when the last used camera is not reachable
+  BMDConnection.setFallbackToOtherCameras(true);
   BMDConnection.begin(deviceName);
   listStored();
   printHelp();
