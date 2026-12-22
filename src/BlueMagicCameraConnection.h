@@ -1,16 +1,11 @@
-
-#ifndef BLEDevice_h
-#include <BLEDevice.h>
-#endif
-
-#include <Preferences.h>
-#include <functional>
-
 #ifndef BlueMagicCameraConnection_h
 
 #define BlueMagicCameraConnection_h
 
 #include "Arduino.h"
+#include <BLEDevice.h>
+#include <Preferences.h>
+#include <functional>
 #include "BlueMagicState.h"
 #include "BlueMagicCameraController.h"
 
