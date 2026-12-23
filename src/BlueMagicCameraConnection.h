@@ -110,7 +110,15 @@ public:
 
 private:
   friend class BlueMagicClientCallbacks;
+  friend class MyAdvertisedDeviceCallbacks;
   friend class MySecurity;
+
+  struct FoundCamera
+  {
+    BLEAddress address;
+    char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1];
+    int rssi;
+  };
 
   String _name;
   Preferences *_pref = nullptr;
@@ -143,6 +151,18 @@ private:
 
   BLERemoteCharacteristic *_outgoingCameraControl = nullptr;
 
+  FoundCamera _foundCameras[BLUEMAGIC_MAX_FOUND_CAMERAS] = {};
+  volatile uint8_t _foundCount = 0;
+  bool _stopAtFirstCamera = false;
+
+  PinCodeCallback _pinCodeCallback = nullptr;
+  CameraPinCodeCallback _cameraPinCodeCallback = nullptr;
+  ConnectingCallback _connectingCallback = nullptr;
+  ConnectResultCallback _connectResultCallback = nullptr;
+  ConnectResultReasonCallback _connectResultReasonCallback = nullptr;
+  String _pendingCameraName;
+  String _pendingCameraAddress;
+
   BlueMagicCameraController *_cameraControl = nullptr;
 
   bool connectToServer(BLEAddress address);
@@ -173,6 +193,9 @@ private:
   void onAuthenticationResult(bool success, int reason, bool keyMissing);
   bool waitForAuthentication();
   void runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);
+  void onAdvertisedDevice(BLEAdvertisedDevice &advertisedDevice);
+  static void updateFoundCamera(FoundCamera &camera, BLEAdvertisedDevice &advertisedDevice);
+  uint32_t requestPinCode();
 };
 
 #endif

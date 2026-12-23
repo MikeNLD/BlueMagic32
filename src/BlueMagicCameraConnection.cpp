@@ -169,68 +169,15 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   blu->setChanged(changed);
 }
 
-struct FoundCamera
-{
-  BLEAddress address;
-  char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1];
-  int rssi;
-};
-
-static FoundCamera foundCameras[BLUEMAGIC_MAX_FOUND_CAMERAS];
-static uint8_t foundCount = 0;
-static bool stopAtFirstCamera = false;
-static PinCodeCallback pinCodeCallback = nullptr;
-static CameraPinCodeCallback cameraPinCodeCallback = nullptr;
-static ConnectingCallback connectingCallback = nullptr;
-static ConnectResultCallback connectResultCallback = nullptr;
-static ConnectResultReasonCallback connectResultReasonCallback = nullptr;
-
-static String pendingCameraName;
-static String pendingCameraAddress;
 static BlueMagicCameraConnection *activeConnection = nullptr;
 
 class MyAdvertisedDeviceCallbacks : public BLEAdvertisedDeviceCallbacks
 {
   void onResult(BLEAdvertisedDevice advertisedDevice) override
   {
-    BLEAddress address = advertisedDevice.getAddress();
-    for (uint8_t i = 0; i < foundCount; i++)
+    if (activeConnection != nullptr)
     {
-      if (foundCameras[i].address == address)
-      {
-        update(foundCameras[i], advertisedDevice);
-        return;
-      }
-    }
-
-    if (!advertisedDevice.haveServiceUUID() || !advertisedDevice.isAdvertisingService(BmdCameraService) ||
-        foundCount >= BLUEMAGIC_MAX_FOUND_CAMERAS)
-    {
-      return;
-    }
-
-    FoundCamera &camera = foundCameras[foundCount++];
-    camera.address = address;
-    camera.name[0] = '\0';
-    camera.rssi = -127;
-    update(camera, advertisedDevice);
-
-    if (stopAtFirstCamera)
-    {
-      advertisedDevice.getScan()->stop();
-    }
-  }
-
-  void update(FoundCamera &camera, BLEAdvertisedDevice &advertisedDevice)
-  {
-    if (advertisedDevice.haveRSSI())
-    {
-      camera.rssi = advertisedDevice.getRSSI();
-    }
-    if (advertisedDevice.haveName() && advertisedDevice.getName().length() > 0)
-    {
-      strncpy(camera.name, advertisedDevice.getName().c_str(), BLUEMAGIC_CAMERA_NAME_LENGTH);
-      camera.name[BLUEMAGIC_CAMERA_NAME_LENGTH] = '\0';
+      activeConnection->onAdvertisedDevice(advertisedDevice);
     }
   }
 };
@@ -265,39 +212,7 @@ class MySecurity : public BLESecurityCallbacks
 {
   uint32_t onPassKeyRequest() override
   {
-    if (cameraPinCodeCallback)
-    {
-      return cameraPinCodeCallback(pendingCameraName, pendingCameraAddress);
-    }
-    if (pinCodeCallback)
-    {
-      return pinCodeCallback();
-    }
-
-    // based on a code snippet from jeppo7745 https://www.instructables.com/id/Magic-Button-4k-the-20USD-BMPCC4k-Remote/
-    Serial.println("---> PLEASE ENTER 6 DIGIT PIN (end with ENTER) : ");
-    uint32_t pinCode = 0;
-    uint8_t digits = 0;
-    while (true)
-    {
-      while (!Serial.available())
-      {
-        vTaskDelay(1);
-      }
-      char ch = Serial.read();
-      if (ch >= '0' && ch <= '9')
-      {
-        pinCode = pinCode * 10 + (ch - '0');
-        digits++;
-        Serial.print(ch);
-      }
-      else if ((ch == '\n' || ch == '\r') && digits > 0)
-      {
-        break;
-      }
-    }
-    Serial.println();
-    return pinCode;
+    return activeConnection != nullptr ? activeConnection->requestPinCode() : 0;
   }
 
   bool onConfirmPIN(uint32_t pin) override
@@ -414,13 +329,13 @@ bool BlueMagicCameraConnection::scan(bool active, int duration)
 int BlueMagicCameraConnection::scanForCameras(uint32_t seconds)
 {
   runScan(true, seconds, false);
-  return foundCount;
+  return _foundCount;
 }
 
 void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stopAtFirst)
 {
-  foundCount = 0;
-  stopAtFirstCamera = stopAtFirst;
+  _foundCount = 0;
+  _stopAtFirstCamera = stopAtFirst;
   BLEScan *bleScan = BLEDevice::getScan();
   bleScan->clearResults();
   bleScan->setAdvertisedDeviceCallbacks(&advertisedDeviceCallbacks);
@@ -428,25 +343,25 @@ void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stop
   bleScan->start(seconds);
   bleScan->clearResults();
 
-  for (uint8_t i = 1; i < foundCount; i++)
+  for (uint8_t i = 1; i < _foundCount; i++)
   {
-    FoundCamera camera = foundCameras[i];
-    int j = i - 1;
-    while (j >= 0 && foundCameras[j].rssi < camera.rssi)
+    FoundCamera camera = _foundCameras[i];
+    uint8_t j = i;
+    while (j > 0 && _foundCameras[j - 1].rssi < camera.rssi)
     {
-      foundCameras[j + 1] = foundCameras[j];
+      _foundCameras[j] = _foundCameras[j - 1];
       j--;
     }
-    foundCameras[j + 1] = camera;
+    _foundCameras[j] = camera;
   }
 
   bool namesChanged = false;
-  for (uint8_t i = 0; i < foundCount; i++)
+  for (uint8_t i = 0; i < _foundCount; i++)
   {
-    int stored = findCamera(foundCameras[i].address);
-    if (stored >= 0 && _cameras[stored].name[0] == '\0' && foundCameras[i].name[0] != '\0')
+    int stored = findCamera(_foundCameras[i].address);
+    if (stored >= 0 && _cameras[stored].name[0] == '\0' && _foundCameras[i].name[0] != '\0')
     {
-      strncpy(_cameras[stored].name, foundCameras[i].name, BLUEMAGIC_CAMERA_NAME_LENGTH);
+      strncpy(_cameras[stored].name, _foundCameras[i].name, BLUEMAGIC_CAMERA_NAME_LENGTH);
       namesChanged = true;
     }
   }
@@ -456,37 +371,118 @@ void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stop
   }
 }
 
+void BlueMagicCameraConnection::onAdvertisedDevice(BLEAdvertisedDevice &advertisedDevice)
+{
+  BLEAddress address = advertisedDevice.getAddress();
+  for (uint8_t i = 0; i < _foundCount; i++)
+  {
+    if (_foundCameras[i].address == address)
+    {
+      updateFoundCamera(_foundCameras[i], advertisedDevice);
+      return;
+    }
+  }
+
+  if (!advertisedDevice.haveServiceUUID() || !advertisedDevice.isAdvertisingService(BmdCameraService) ||
+      _foundCount >= BLUEMAGIC_MAX_FOUND_CAMERAS)
+  {
+    return;
+  }
+
+  FoundCamera &camera = _foundCameras[_foundCount];
+  _foundCount = _foundCount + 1;
+  camera.address = address;
+  camera.name[0] = '\0';
+  camera.rssi = -127;
+  updateFoundCamera(camera, advertisedDevice);
+
+  if (_stopAtFirstCamera)
+  {
+    advertisedDevice.getScan()->stop();
+  }
+}
+
+void BlueMagicCameraConnection::updateFoundCamera(FoundCamera &camera, BLEAdvertisedDevice &advertisedDevice)
+{
+  if (advertisedDevice.haveRSSI())
+  {
+    camera.rssi = advertisedDevice.getRSSI();
+  }
+  if (advertisedDevice.haveName() && advertisedDevice.getName().length() > 0)
+  {
+    strncpy(camera.name, advertisedDevice.getName().c_str(), BLUEMAGIC_CAMERA_NAME_LENGTH);
+    camera.name[BLUEMAGIC_CAMERA_NAME_LENGTH] = '\0';
+  }
+}
+
+uint32_t BlueMagicCameraConnection::requestPinCode()
+{
+  if (_cameraPinCodeCallback)
+  {
+    return _cameraPinCodeCallback(_pendingCameraName, _pendingCameraAddress);
+  }
+  if (_pinCodeCallback)
+  {
+    return _pinCodeCallback();
+  }
+
+  // based on a code snippet from jeppo7745 https://www.instructables.com/id/Magic-Button-4k-the-20USD-BMPCC4k-Remote/
+  Serial.println("---> PLEASE ENTER 6 DIGIT PIN (end with ENTER) : ");
+  uint32_t pinCode = 0;
+  uint8_t digits = 0;
+  while (true)
+  {
+    while (!Serial.available())
+    {
+      vTaskDelay(1);
+    }
+    char ch = Serial.read();
+    if (ch >= '0' && ch <= '9')
+    {
+      pinCode = pinCode * 10 + (ch - '0');
+      digits++;
+      Serial.print(ch);
+    }
+    else if ((ch == '\n' || ch == '\r') && digits > 0)
+    {
+      break;
+    }
+  }
+  Serial.println();
+  return pinCode;
+}
+
 uint8_t BlueMagicCameraConnection::foundCameraCount()
 {
-  return foundCount;
+  return _foundCount;
 }
 
 String BlueMagicCameraConnection::foundCameraName(uint8_t index)
 {
-  if (index >= foundCount)
+  if (index >= _foundCount)
   {
     return "";
   }
-  if (foundCameras[index].name[0] != '\0')
+  if (_foundCameras[index].name[0] != '\0')
   {
-    return String(foundCameras[index].name);
+    return String(_foundCameras[index].name);
   }
-  int stored = findCamera(foundCameras[index].address);
+  int stored = findCamera(_foundCameras[index].address);
   if (stored >= 0)
   {
     return cameraName(stored);
   }
-  return foundCameras[index].address.toString();
+  return _foundCameras[index].address.toString();
 }
 
 String BlueMagicCameraConnection::foundCameraAddress(uint8_t index)
 {
-  return index < foundCount ? foundCameras[index].address.toString() : String("");
+  return index < _foundCount ? _foundCameras[index].address.toString() : String("");
 }
 
 int BlueMagicCameraConnection::foundCameraRssi(uint8_t index)
 {
-  return index < foundCount ? foundCameras[index].rssi : 0;
+  return index < _foundCount ? _foundCameras[index].rssi : 0;
 }
 
 bool BlueMagicCameraConnection::foundCameraIsStored(uint8_t index)
@@ -496,7 +492,7 @@ bool BlueMagicCameraConnection::foundCameraIsStored(uint8_t index)
 
 int BlueMagicCameraConnection::foundCameraStoredIndex(uint8_t index)
 {
-  return index < foundCount ? findCamera(foundCameras[index].address) : -1;
+  return index < _foundCount ? findCamera(_foundCameras[index].address) : -1;
 }
 
 int BlueMagicCameraConnection::connected()
@@ -516,19 +512,19 @@ int BlueMagicCameraConnection::connectedIndex()
 
 void BlueMagicCameraConnection::setPinCodeCallback(PinCodeCallback callback)
 {
-  pinCodeCallback = callback;
-  cameraPinCodeCallback = nullptr;
+  _pinCodeCallback = callback;
+  _cameraPinCodeCallback = nullptr;
 }
 
 void BlueMagicCameraConnection::setPinCodeCallback(CameraPinCodeCallback callback)
 {
-  cameraPinCodeCallback = callback;
-  pinCodeCallback = nullptr;
+  _cameraPinCodeCallback = callback;
+  _pinCodeCallback = nullptr;
 }
 
 void BlueMagicCameraConnection::setConnectingCallback(ConnectingCallback callback)
 {
-  connectingCallback = callback;
+  _connectingCallback = callback;
 }
 
 bool BlueMagicCameraConnection::waitForAuthentication()
@@ -550,14 +546,14 @@ bool BlueMagicCameraConnection::waitForAuthentication()
 
 void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultCallback callback)
 {
-  connectResultCallback = callback;
-  connectResultReasonCallback = nullptr;
+  _connectResultCallback = callback;
+  _connectResultReasonCallback = nullptr;
 }
 
 void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultReasonCallback callback)
 {
-  connectResultReasonCallback = callback;
-  connectResultCallback = nullptr;
+  _connectResultReasonCallback = callback;
+  _connectResultCallback = nullptr;
 }
 
 const char *BlueMagicConnectResultName(BlueMagicConnectResult result)
@@ -587,23 +583,23 @@ BlueMagicConnectResult BlueMagicCameraConnection::lastConnectResult()
 
 void BlueMagicCameraConnection::announceResult(const String &name, const String &address)
 {
-  if (connectResultReasonCallback)
+  if (_connectResultReasonCallback)
   {
-    connectResultReasonCallback(name, address, _lastConnectResult);
+    _connectResultReasonCallback(name, address, _lastConnectResult);
   }
-  else if (connectResultCallback)
+  else if (_connectResultCallback)
   {
-    connectResultCallback(name, address, _lastConnectResult == BlueMagicConnectResult::CONNECTED);
+    _connectResultCallback(name, address, _lastConnectResult == BlueMagicConnectResult::CONNECTED);
   }
 }
 
 void BlueMagicCameraConnection::announceConnecting(const String &name, const String &address)
 {
-  pendingCameraName = name;
-  pendingCameraAddress = address;
-  if (connectingCallback)
+  _pendingCameraName = name;
+  _pendingCameraAddress = address;
+  if (_connectingCallback)
   {
-    connectingCallback(name, address);
+    _connectingCallback(name, address);
   }
 }
 
@@ -627,7 +623,7 @@ void BlueMagicCameraConnection::onAuthenticationResult(bool success, int reason,
   _authenticationState = success ? AUTHENTICATION_SUCCEEDED : AUTHENTICATION_FAILED;
   if (!success)
   {
-    Serial.printf("Pairing with %s failed (reason %d, 0x%x)%s.\n", pendingCameraName.c_str(), reason, reason,
+    Serial.printf("Pairing with %s failed (reason %d, 0x%x)%s.\n", _pendingCameraName.c_str(), reason, reason,
                   keyMissing ? ": the pairing keys no longer match" : "");
     Serial.printf("If the camera still lists \"%s\" as a paired device, remove it there and pair again.\n", _name.c_str());
   }
@@ -872,7 +868,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
   if (_cameraCount == 0)
   {
     scan(true, 5);
-    if (foundCount == 0)
+    if (_foundCount == 0)
     {
       _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
       return nullptr;
@@ -889,9 +885,9 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
   if (_fallbackToOtherCameras && _cameraCount > 1)
   {
     runScan(true, 3, false);
-    for (uint8_t i = 0; i < foundCount; i++)
+    for (uint8_t i = 0; i < _foundCount; i++)
     {
-      int stored = findCamera(foundCameras[i].address);
+      int stored = findCamera(_foundCameras[i].address);
       if (stored >= 0 && stored != last && connectToCamera(stored))
       {
         return _cameraControl;
@@ -933,12 +929,12 @@ void BlueMagicCameraConnection::disconnect()
 
 BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
 {
-  if (foundIndex >= foundCount)
+  if (foundIndex >= _foundCount)
   {
     _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
     return nullptr;
   }
-  FoundCamera camera = foundCameras[foundIndex];
+  FoundCamera camera = _foundCameras[foundIndex];
 
   int stored = findCamera(camera.address);
   if (stored >= 0)
@@ -966,7 +962,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
   if (!connectToServer(camera.address) || !waitForAuthentication())
   {
     disconnect();
-    announceResult(pendingCameraName, pendingCameraAddress);
+    announceResult(_pendingCameraName, _pendingCameraAddress);
     return nullptr;
   }
 
@@ -981,7 +977,7 @@ BlueMagicCameraController *BlueMagicCameraConnection::pair(uint8_t foundIndex)
     _authFailures[_connectedIndex] = 0;
   }
   _pendingIndex = _connectedIndex;
-  announceResult(_connectedIndex >= 0 ? cameraName(_connectedIndex) : pendingCameraName, pendingCameraAddress);
+  announceResult(_connectedIndex >= 0 ? cameraName(_connectedIndex) : _pendingCameraName, _pendingCameraAddress);
   return _cameraControl;
 }
 
@@ -1010,7 +1006,7 @@ bool BlueMagicCameraConnection::connectToCamera(uint8_t index)
   if (!connectToServer(cameraBLEAddress(index)) || !waitForAuthentication())
   {
     disconnect();
-    announceResult(pendingCameraName, pendingCameraAddress);
+    announceResult(_pendingCameraName, _pendingCameraAddress);
     return false;
   }
   if (_cameras[index].name[0] == '\0')
