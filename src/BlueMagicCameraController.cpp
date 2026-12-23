@@ -345,10 +345,10 @@ void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint)
     return;
 
   uint8_t wbL = whiteBalance & 0xff;
-  uint8_t wbH = (whiteBalance >> 8);
+  uint8_t wbH = (static_cast<uint16_t>(whiteBalance) >> 8) & 0xff;
 
   uint8_t tL = tint & 0xff;
-  uint8_t tH = (tint >> 8);
+  uint8_t tH = (static_cast<uint16_t>(tint) >> 8) & 0xff;
 
   uint8_t data[12] = {255, 8, 0, 0, 1, 2, 2, 0, wbL, wbH, tL, tH};
   write(data, 12);
@@ -381,7 +381,7 @@ bool BlueMagicCameraController::videoMode(int16_t frameRate, int16_t sensorFrame
   for (uint8_t i = 0; i < 5; i++)
   {
     data[8 + i * 2] = values[i] & 0xff;
-    data[9 + i * 2] = (values[i] >> 8) & 0xff;
+    data[9 + i * 2] = (static_cast<uint16_t>(values[i]) >> 8) & 0xff;
   }
   return write(data, 18);
 }
