@@ -191,7 +191,7 @@ static BlueMagicCameraConnection *activeConnection = nullptr;
 
 class MyAdvertisedDeviceCallbacks : public BLEAdvertisedDeviceCallbacks
 {
-  void onResult(BLEAdvertisedDevice advertisedDevice)
+  void onResult(BLEAdvertisedDevice advertisedDevice) override
   {
     BLEAddress address = advertisedDevice.getAddress();
     for (uint8_t i = 0; i < foundCount; i++)
@@ -245,11 +245,11 @@ public:
   {
   }
 
-  void onConnect(BLEClient *client)
+  void onConnect(BLEClient *client) override
   {
   }
 
-  void onDisconnect(BLEClient *client)
+  void onDisconnect(BLEClient *client) override
   {
     if (client == _connection->_client)
     {
@@ -263,7 +263,7 @@ private:
 
 class MySecurity : public BLESecurityCallbacks
 {
-  uint32_t onPassKeyRequest()
+  uint32_t onPassKeyRequest() override
   {
     if (cameraPinCodeCallback)
     {
@@ -300,18 +300,18 @@ class MySecurity : public BLESecurityCallbacks
     return pinCode;
   }
 
-  bool onConfirmPIN(uint32_t pin)
+  bool onConfirmPIN(uint32_t pin) override
   {
     return true;
   }
 
-  bool onSecurityRequest()
+  bool onSecurityRequest() override
   {
     return true;
   }
 
 #if defined(CONFIG_BLUEDROID_ENABLED)
-  void onAuthenticationComplete(esp_ble_auth_cmpl_t result)
+  void onAuthenticationComplete(esp_ble_auth_cmpl_t result) override
   {
     if (activeConnection != nullptr)
     {
@@ -320,7 +320,7 @@ class MySecurity : public BLESecurityCallbacks
     }
   }
 #else
-  void onAuthenticationComplete(ble_gap_conn_desc *desc, int status)
+  void onAuthenticationComplete(ble_gap_conn_desc *desc, int status) override
   {
     if (activeConnection != nullptr)
     {
