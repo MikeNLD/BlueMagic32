@@ -11,41 +11,41 @@ unsigned long debounceDelay = 50;   // the debounce time; increase if the output
 void setup()
 {
 
-    Serial.begin(115200);
+  Serial.begin(115200);
 
-    BMDConnection.begin("BlueMagic32");
-    BMDControl = BMDConnection.connect();
+  BMDConnection.begin("BlueMagic32");
+  BMDControl = BMDConnection.connect();
 
-    pinMode(BUTTON_PIN, INPUT);
+  pinMode(BUTTON_PIN, INPUT);
 }
 
 void loop()
 {
 
-    int reading = digitalRead(BUTTON_PIN);
+  int reading = digitalRead(BUTTON_PIN);
 
-    // If the switch changed, due to noise or pressing:
-    if (reading != lastButtonState)
-    {
-        lastDebounceTime = millis();
-    }
+  // If the switch changed, due to noise or pressing:
+  if (reading != lastButtonState)
+  {
+    lastDebounceTime = millis();
+  }
 
-    if ((millis() - lastDebounceTime) > debounceDelay)
+  if ((millis() - lastDebounceTime) > debounceDelay)
+  {
+    if (reading != buttonState)
     {
-        if (reading != buttonState)
+      buttonState = reading;
+
+      // only toggle the LED if the new button state is HIGH
+      if (buttonState == HIGH)
+      {
+        if (BMDConnection.available())
         {
-            buttonState = reading;
-
-            // only toggle the LED if the new button state is HIGH
-            if (buttonState == HIGH)
-            {
-                if (BMDConnection.available())
-                {
-                    BMDControl->toggleRecording();
-                }
-            }
+          BMDControl->toggleRecording();
         }
+      }
     }
+  }
 
-    lastButtonState = reading;
+  lastButtonState = reading;
 }

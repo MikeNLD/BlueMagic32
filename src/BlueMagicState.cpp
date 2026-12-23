@@ -4,12 +4,12 @@ BlueMagicState *BlueMagicState::instance = 0;
 
 BlueMagicState *BlueMagicState::getInstance()
 {
-    if (instance == 0)
-    {
-        instance = new BlueMagicState();
-    }
+  if (instance == 0)
+  {
+    instance = new BlueMagicState();
+  }
 
-    return instance;
+  return instance;
 }
 
 BlueMagicState::BlueMagicState()
@@ -18,312 +18,312 @@ BlueMagicState::BlueMagicState()
 
 void BlueMagicState::reset()
 {
-    portENTER_CRITICAL(&_mux);
-    memcpy(_timecode, "00:00:00:00", sizeof(_timecode));
-    _timecodeRaw = 0;
-    _transportMode = 0;
-    _status = 0;
-    _aperture = 0;
-    _focus = 0;
-    _zoom = 0;
-    _iso = 0;
-    _shutter = 0;
-    _codec = 0;
-    _quality = 0;
-    _frameRate = 0;
-    _sensorFrameRate = 0;
-    _frameWidth = 0;
-    _frameHeight = 0;
-    _flags = 0;
-    _tint = 0;
-    _whiteBalance = 0;
-    _settingsLength = 0;
-    _timecodeLength = 0;
-    _statusLength = 0;
-    _changed = false;
-    _settingsChanged = false;
-    _timecodeChanged = false;
-    _statusChanged = false;
-    portEXIT_CRITICAL(&_mux);
+  portENTER_CRITICAL(&_mux);
+  memcpy(_timecode, "00:00:00:00", sizeof(_timecode));
+  _timecodeRaw = 0;
+  _transportMode = 0;
+  _status = 0;
+  _aperture = 0;
+  _focus = 0;
+  _zoom = 0;
+  _iso = 0;
+  _shutter = 0;
+  _codec = 0;
+  _quality = 0;
+  _frameRate = 0;
+  _sensorFrameRate = 0;
+  _frameWidth = 0;
+  _frameHeight = 0;
+  _flags = 0;
+  _tint = 0;
+  _whiteBalance = 0;
+  _settingsLength = 0;
+  _timecodeLength = 0;
+  _statusLength = 0;
+  _changed = false;
+  _settingsChanged = false;
+  _timecodeChanged = false;
+  _statusChanged = false;
+  portEXIT_CRITICAL(&_mux);
 }
 
 void BlueMagicState::storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, const uint8_t *data, size_t length)
 {
-    if (length > BLUEMAGIC_MAX_DATA_LENGTH)
-    {
-        length = BLUEMAGIC_MAX_DATA_LENGTH;
-    }
-    portENTER_CRITICAL(&_mux);
-    memcpy(target, data, length);
-    *targetLength = length;
-    *changedFlag = changed;
-    portEXIT_CRITICAL(&_mux);
+  if (length > BLUEMAGIC_MAX_DATA_LENGTH)
+  {
+    length = BLUEMAGIC_MAX_DATA_LENGTH;
+  }
+  portENTER_CRITICAL(&_mux);
+  memcpy(target, data, length);
+  *targetLength = length;
+  *changedFlag = changed;
+  portEXIT_CRITICAL(&_mux);
 }
 
 bool BlueMagicState::takeFlag(volatile bool *flag)
 {
-    portENTER_CRITICAL(&_mux);
-    bool value = *flag;
-    *flag = false;
-    portEXIT_CRITICAL(&_mux);
-    return value;
+  portENTER_CRITICAL(&_mux);
+  bool value = *flag;
+  *flag = false;
+  portEXIT_CRITICAL(&_mux);
+  return value;
 }
 
 void BlueMagicState::setChanged(bool changed)
 {
-    _changed = changed;
+  _changed = changed;
 }
 
 bool BlueMagicState::changed()
 {
-    return takeFlag(&_changed);
+  return takeFlag(&_changed);
 }
 
 void BlueMagicState::settingsNotify(bool changed, const uint8_t *data, size_t length)
 {
-    storeData(_settingsData, &_settingsLength, &_settingsChanged, changed, data, length);
+  storeData(_settingsData, &_settingsLength, &_settingsChanged, changed, data, length);
 }
 
 bool BlueMagicState::settingsChanged()
 {
-    return takeFlag(&_settingsChanged);
+  return takeFlag(&_settingsChanged);
 }
 
 uint8_t *BlueMagicState::settingsData()
 {
-    return _settingsData;
+  return _settingsData;
 }
 
 size_t BlueMagicState::settingsDataLength()
 {
-    return _settingsLength;
+  return _settingsLength;
 }
 
 void BlueMagicState::timecodeNotify(bool changed, const uint8_t *data, size_t length)
 {
-    storeData(_timecodeData, &_timecodeLength, &_timecodeChanged, changed, data, length);
+  storeData(_timecodeData, &_timecodeLength, &_timecodeChanged, changed, data, length);
 }
 
 bool BlueMagicState::timecodeChanged()
 {
-    return takeFlag(&_timecodeChanged);
+  return takeFlag(&_timecodeChanged);
 }
 
 uint8_t *BlueMagicState::timecodeData()
 {
-    return _timecodeData;
+  return _timecodeData;
 }
 
 size_t BlueMagicState::timecodeDataLength()
 {
-    return _timecodeLength;
+  return _timecodeLength;
 }
 
 void BlueMagicState::statusNotify(bool changed, const uint8_t *data, size_t length)
 {
-    storeData(_statusData, &_statusLength, &_statusChanged, changed, data, length);
+  storeData(_statusData, &_statusLength, &_statusChanged, changed, data, length);
 }
 
 bool BlueMagicState::statusChanged()
 {
-    return takeFlag(&_statusChanged);
+  return takeFlag(&_statusChanged);
 }
 
 uint8_t *BlueMagicState::statusData()
 {
-    return _statusData;
+  return _statusData;
 }
 
 size_t BlueMagicState::statusDataLength()
 {
-    return _statusLength;
+  return _statusLength;
 }
 
 void BlueMagicState::setCameraStatus(uint8_t status)
 {
-    _status = status;
+  _status = status;
 }
 
 uint8_t BlueMagicState::getCameraStatus()
 {
-    return _status;
+  return _status;
 }
 
 void BlueMagicState::setTimecode(uint8_t H, uint8_t M, uint8_t S, uint8_t f)
 {
-    H %= 100;
-    M %= 100;
-    S %= 100;
-    f %= 100;
-    char timecode[12];
-    snprintf(timecode, sizeof(timecode), "%02d:%02d:%02d:%02d", H, M, S, f);
-    uint32_t timecodeRaw = H * 1000000UL + M * 10000UL + S * 100UL + f;
-    portENTER_CRITICAL(&_mux);
-    memcpy(_timecode, timecode, sizeof(_timecode));
-    _timecodeRaw = timecodeRaw;
-    portEXIT_CRITICAL(&_mux);
+  H %= 100;
+  M %= 100;
+  S %= 100;
+  f %= 100;
+  char timecode[12];
+  snprintf(timecode, sizeof(timecode), "%02d:%02d:%02d:%02d", H, M, S, f);
+  uint32_t timecodeRaw = H * 1000000UL + M * 10000UL + S * 100UL + f;
+  portENTER_CRITICAL(&_mux);
+  memcpy(_timecode, timecode, sizeof(_timecode));
+  _timecodeRaw = timecodeRaw;
+  portEXIT_CRITICAL(&_mux);
 }
 
 String BlueMagicState::getTimecode()
 {
-    char timecode[12];
-    portENTER_CRITICAL(&_mux);
-    memcpy(timecode, _timecode, sizeof(timecode));
-    portEXIT_CRITICAL(&_mux);
-    return String(timecode);
+  char timecode[12];
+  portENTER_CRITICAL(&_mux);
+  memcpy(timecode, _timecode, sizeof(timecode));
+  portEXIT_CRITICAL(&_mux);
+  return String(timecode);
 }
 
 uint32_t BlueMagicState::getTimecodeRaw()
 {
-    return _timecodeRaw;
+  return _timecodeRaw;
 }
 
 void BlueMagicState::setTransportMode(int8_t mode)
 {
-    _transportMode = mode;
+  _transportMode = mode;
 }
 
 int8_t BlueMagicState::getTransportMode()
 {
-    return _transportMode;
+  return _transportMode;
 }
 
 void BlueMagicState::setAperture(float aperture)
 {
-    _aperture = aperture;
+  _aperture = aperture;
 }
 
 float BlueMagicState::getAperture()
 {
-    return _aperture;
+  return _aperture;
 }
 
 void BlueMagicState::setFocus(float focus)
 {
-    _focus = focus;
+  _focus = focus;
 }
 
 float BlueMagicState::getFocus()
 {
-    return _focus;
+  return _focus;
 }
 
 void BlueMagicState::setZoom(int16_t zoom)
 {
-    _zoom = zoom;
+  _zoom = zoom;
 }
 
 int16_t BlueMagicState::getZoom()
 {
-    return _zoom;
+  return _zoom;
 }
 
 void BlueMagicState::setIso(uint32_t iso)
 {
-    _iso = iso;
+  _iso = iso;
 }
 
 int32_t BlueMagicState::getIso()
 {
-    return _iso;
+  return _iso;
 }
 
 void BlueMagicState::setShutter(int32_t shutter)
 {
-    _shutter = shutter;
+  _shutter = shutter;
 }
 
 float BlueMagicState::getShutter()
 {
-    return _shutter;
+  return _shutter;
 }
 
 void BlueMagicState::setCodec(int8_t codec)
 {
-    _codec = codec;
+  _codec = codec;
 }
 
 int8_t BlueMagicState::getCodec()
 {
-    return _codec;
+  return _codec;
 }
 
 void BlueMagicState::setQuality(int8_t quality)
 {
-    _quality = quality;
+  _quality = quality;
 }
 
 int8_t BlueMagicState::getQuality()
 {
-    return _quality;
+  return _quality;
 }
 
 void BlueMagicState::setFrameRate(int16_t frameRate)
 {
-    _frameRate = frameRate;
+  _frameRate = frameRate;
 }
 
 int16_t BlueMagicState::getFrameRate()
 {
-    return _frameRate;
+  return _frameRate;
 }
 
 void BlueMagicState::setSensorFrameRate(int16_t sensorFrameRate)
 {
-    _sensorFrameRate = sensorFrameRate;
+  _sensorFrameRate = sensorFrameRate;
 }
 
 int16_t BlueMagicState::getSensorFrameRate()
 {
-    return _sensorFrameRate;
+  return _sensorFrameRate;
 }
 
 void BlueMagicState::setFrameWidth(int16_t width)
 {
-    _frameWidth = width;
+  _frameWidth = width;
 }
 
 int16_t BlueMagicState::getFrameWidth()
 {
-    return _frameWidth;
+  return _frameWidth;
 }
 
 void BlueMagicState::setFrameHeight(int16_t height)
 {
-    _frameHeight = height;
+  _frameHeight = height;
 }
 
 int16_t BlueMagicState::getFrameHeight()
 {
-    return _frameHeight;
+  return _frameHeight;
 }
 
 void BlueMagicState::setFormatFlags(int8_t flags)
 {
-    _flags = flags;
+  _flags = flags;
 }
 
 int8_t BlueMagicState::getFormatFlags()
 {
-    return _flags;
+  return _flags;
 }
 
 void BlueMagicState::setWhiteBalance(int16_t whiteBalance)
 {
-    _whiteBalance = whiteBalance;
+  _whiteBalance = whiteBalance;
 }
 
 int16_t BlueMagicState::getWhiteBalance()
 {
-    return _whiteBalance;
+  return _whiteBalance;
 }
 
 void BlueMagicState::setTint(int16_t tint)
 {
-    _tint = tint;
+  _tint = tint;
 }
 
 int16_t BlueMagicState::getTint()
 {
-    return _tint;
+  return _tint;
 }

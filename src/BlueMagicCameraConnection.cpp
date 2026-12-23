@@ -62,7 +62,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
     blu->setTransportMode(transportMode);
   }
 
-  //codec
+  // codec
   if (pData[4] == 10 && pData[5] == 0)
   {
     changed = true;
@@ -72,7 +72,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
     blu->setQuality(quality);
   }
 
-  //resolution + framerate
+  // resolution + framerate
   if (length >= 17 && pData[4] == 1 && pData[5] == 9)
   {
 
@@ -240,9 +240,14 @@ static MyAdvertisedDeviceCallbacks advertisedDeviceCallbacks;
 class BlueMagicClientCallbacks : public BLEClientCallbacks
 {
 public:
-  explicit BlueMagicClientCallbacks(BlueMagicCameraConnection *connection) : _connection(connection) {}
+  explicit BlueMagicClientCallbacks(BlueMagicCameraConnection *connection)
+      : _connection(connection)
+  {
+  }
 
-  void onConnect(BLEClient *client) {}
+  void onConnect(BLEClient *client)
+  {
+  }
 
   void onDisconnect(BLEClient *client)
   {
