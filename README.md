@@ -236,9 +236,9 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
 
 ```
   void begin();
-  void begin(String name);
+  void begin(const String &name);
 
-  void begin(String name, Preferences &pref);
+  void begin(const String &name, Preferences &pref);
 
   bool scan(bool active, int duration);
 

@@ -338,13 +338,13 @@ void BlueMagicCameraConnection::begin()
   begin("BlueMagic32");
 }
 
-void BlueMagicCameraConnection::begin(String name, Preferences &pref)
+void BlueMagicCameraConnection::begin(const String &name, Preferences &pref)
 {
   _pref = &pref;
   begin(name);
 }
 
-void BlueMagicCameraConnection::begin(String name)
+void BlueMagicCameraConnection::begin(const String &name)
 {
 
   if (_init)
@@ -810,7 +810,7 @@ int BlueMagicCameraConnection::lastUsedCamera()
   return result;
 }
 
-int BlueMagicCameraConnection::addCamera(BLEAddress address, String name)
+int BlueMagicCameraConnection::addCamera(BLEAddress address, const String &name)
 {
   int index = findCamera(address);
   if (index < 0)
@@ -1064,7 +1064,7 @@ String BlueMagicCameraConnection::cameraAddress(uint8_t index)
   return index < _cameraCount ? String(_cameras[index].address) : String("");
 }
 
-bool BlueMagicCameraConnection::renameCamera(uint8_t index, String name)
+bool BlueMagicCameraConnection::renameCamera(uint8_t index, const String &name)
 {
   if (index >= _cameraCount)
   {

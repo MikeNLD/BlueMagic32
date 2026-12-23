@@ -65,8 +65,8 @@ public:
   ~BlueMagicCameraConnection();
 
   void begin();
-  void begin(String name);
-  void begin(String name, Preferences &pref);
+  void begin(const String &name);
+  void begin(const String &name, Preferences &pref);
 
   bool scan(bool active, int duration);
 
@@ -90,7 +90,7 @@ public:
   uint8_t cameraCount();
   String cameraName(uint8_t index);
   String cameraAddress(uint8_t index);
-  bool renameCamera(uint8_t index, String name);
+  bool renameCamera(uint8_t index, const String &name);
   void forgetCamera(uint8_t index);
 
   bool available();
@@ -160,7 +160,7 @@ private:
   BLEAddress cameraBLEAddress(uint8_t index);
   int findCamera(BLEAddress address);
   int lastUsedCamera();
-  int addCamera(BLEAddress address, String name);
+  int addCamera(BLEAddress address, const String &name);
   void markUsed(uint8_t index);
   void removeBond(uint8_t index);
   int leastRecentlyUsedCamera();
