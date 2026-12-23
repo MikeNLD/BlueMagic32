@@ -392,6 +392,11 @@ int16_t BlueMagicCameraController::getSensorFrameRate()
   return _state->getSensorFrameRate();
 }
 
+void BlueMagicCameraController::resolution(int16_t width, int16_t height)
+{
+  videoMode(_state->getFrameRate(), _state->getSensorFrameRate(), width, height, _state->getFormatFlags());
+}
+
 int16_t BlueMagicCameraController::getFrameWidth()
 {
   return _state->getFrameWidth();
