@@ -244,7 +244,7 @@ void BlueMagicCameraController::zoom(float zoom)
 
 float BlueMagicCameraController::getZoom()
 {
-  return 0.0;
+  return _state->getZoom();
 }
 
 void BlueMagicCameraController::aperture(float value)
