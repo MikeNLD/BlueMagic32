@@ -268,6 +268,15 @@ void BlueMagicCameraController::autoAperture()
   write(data, 12);
 }
 
+void BlueMagicCameraController::autoExposureMode(int value)
+{
+  if (value < 0 || value > 4)
+    return;
+
+  uint8_t data[12] = {255, 5, 0, 0, 1, 10, 1, 0, (uint8_t)value, 0, 0, 0};
+  write(data, 12);
+}
+
 float BlueMagicCameraController::getAperture()
 {
   return _state->getAperture();
