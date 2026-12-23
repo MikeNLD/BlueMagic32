@@ -120,7 +120,7 @@ private:
   BLEClient *_client = nullptr;
   BlueMagicClientCallbacks *_clientCallbacks = nullptr;
 
-  BlueMagicCameraRecord _cameras[BLUEMAGIC_MAX_CAMERAS];
+  BlueMagicCameraRecord _cameras[BLUEMAGIC_MAX_CAMERAS] = {};
   uint8_t _cameraCount = 0;
   uint32_t _useCounter = 0;
   int _connectedIndex = -1;
