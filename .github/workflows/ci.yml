@@ -34,7 +34,7 @@ jobs:
         run: codespell
       - name: cppcheck
         run: >-
-          cppcheck --enable=all --std=c++17 --language=c++ --error-exitcode=1 --quiet
+          cppcheck --check-level=exhaustive --enable=all --std=c++17 --language=c++ --error-exitcode=1 --quiet
           --suppress=missingIncludeSystem --suppress=missingInclude --suppress=unusedFunction
           --suppress=checkersReport --suppress=constParameterCallback src/
       - name: Trailing whitespace
