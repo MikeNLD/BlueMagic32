@@ -156,6 +156,9 @@ bool BlueMagicCameraController::isPlaying()
 
 void BlueMagicCameraController::preview(bool preview)
 {
+  if (!preview)
+    return;
+
   uint8_t data[12] = {255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0};
   write(data, 12);
 }
