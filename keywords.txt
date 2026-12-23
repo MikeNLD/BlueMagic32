@@ -1,4 +1,133 @@
+#######################################
+# Syntax Coloring Map For BlueMagic32
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
 BlueMagic32	KEYWORD1
-connect	KEYWORD2
-disconnect	KEYWORD2
+BlueMagicCameraConnection	KEYWORD1
+BlueMagicCameraController	KEYWORD1
+BlueMagicConnectResult	KEYWORD1
+BMDConnection	KEYWORD1
+BMDControl	KEYWORD1
+CODEC_TYPE	KEYWORD1
+CODEC_QUALITY	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+BlueMagicConnectResultName	KEYWORD2
+aperture	KEYWORD2
+autoAperture	KEYWORD2
+autoExposureMode	KEYWORD2
+autoWhiteBalance	KEYWORD2
+available	KEYWORD2
+begin	KEYWORD2
+cameraAddress	KEYWORD2
+cameraCount	KEYWORD2
+cameraName	KEYWORD2
+changed	KEYWORD2
 clearPairing	KEYWORD2
+codec	KEYWORD2
+connect	KEYWORD2
+connectedIndex	KEYWORD2
+custom	KEYWORD2
+disconnect	KEYWORD2
+focus	KEYWORD2
+forgetCamera	KEYWORD2
+foundCameraAddress	KEYWORD2
+foundCameraCount	KEYWORD2
+foundCameraIsStored	KEYWORD2
+foundCameraName	KEYWORD2
+foundCameraRssi	KEYWORD2
+foundCameraStoredIndex	KEYWORD2
+frameRate	KEYWORD2
+getAperture	KEYWORD2
+getCameraStatus	KEYWORD2
+getCodecQuality	KEYWORD2
+getCodecType	KEYWORD2
+getFocus	KEYWORD2
+getFormatFlags	KEYWORD2
+getFrameHeight	KEYWORD2
+getFrameRate	KEYWORD2
+getFrameWidth	KEYWORD2
+getIso	KEYWORD2
+getOis	KEYWORD2
+getSensorFrameRate	KEYWORD2
+getShutter	KEYWORD2
+getTint	KEYWORD2
+getTransportMode	KEYWORD2
+getWhiteBalance	KEYWORD2
+getZoom	KEYWORD2
+instantAutoFocus	KEYWORD2
+isPlaying	KEYWORD2
+isPreviewing	KEYWORD2
+isRecording	KEYWORD2
+iso	KEYWORD2
+lastConnectResult	KEYWORD2
+ois	KEYWORD2
+pair	KEYWORD2
+play	KEYWORD2
+preview	KEYWORD2
+record	KEYWORD2
+renameCamera	KEYWORD2
+resolution	KEYWORD2
+scan	KEYWORD2
+scanForCameras	KEYWORD2
+sensorFrameRate	KEYWORD2
+setCamera	KEYWORD2
+setConnectResultCallback	KEYWORD2
+setConnectTimeout	KEYWORD2
+setConnectingCallback	KEYWORD2
+setFallbackToOtherCameras	KEYWORD2
+setMaxAuthFailures	KEYWORD2
+setPinCodeCallback	KEYWORD2
+settingsChanged	KEYWORD2
+settingsData	KEYWORD2
+settingsDataLength	KEYWORD2
+shutterAngle	KEYWORD2
+shutterSpeed	KEYWORD2
+statusChanged	KEYWORD2
+statusData	KEYWORD2
+statusDataLength	KEYWORD2
+timecode	KEYWORD2
+timecodeChanged	KEYWORD2
+timecodeData	KEYWORD2
+timecodeDataLength	KEYWORD2
+timecodeRaw	KEYWORD2
+toggleRecording	KEYWORD2
+whiteBalance	KEYWORD2
+zoom	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+RAW	LITERAL1
+DNXHD	LITERAL1
+PRORES	LITERAL1
+BRAW	LITERAL1
+RAW_U	LITERAL1
+RAW_31	LITERAL1
+RAW_41	LITERAL1
+PRORES_HQ	LITERAL1
+PRORES_422	LITERAL1
+PRORES_LT	LITERAL1
+PRORES_PROXY	LITERAL1
+PRORES_444	LITERAL1
+PRORES_444XQ	LITERAL1
+BRAW_Q0	LITERAL1
+BRAW_Q5	LITERAL1
+BRAW_31	LITERAL1
+BRAW_51	LITERAL1
+BRAW_81	LITERAL1
+BRAW_121	LITERAL1
+CONNECTED	LITERAL1
+NO_CAMERA	LITERAL1
+UNREACHABLE	LITERAL1
+NOT_A_CAMERA	LITERAL1
+PAIRING_FAILED	LITERAL1
+DISCONNECTED	LITERAL1
