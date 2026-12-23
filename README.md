@@ -27,9 +27,9 @@ This library should work with virtually any ESP32 device, but for those stepping
 
 ## Installation
 
-### Video 
+### Video
 
-Demonstration of how to install all the required software components and simple real world demo. 
+Demonstration of how to install all the required software components and simple real world demo.
 
 [![Install + Usage Demo](https://i.vimeocdn.com/video/848581621-28580adffc5412a29420a32fc0070ae7e90a2ceac4e7a4f7e02ae12443ba31c1-d?mw=1700&mh=956&q=70)](https://vimeo.com/386151760)
 

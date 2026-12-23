@@ -85,7 +85,7 @@ public:
     uint32_t getTimecodeRaw();
 
     void setTransportMode(int8_t mode);
-    int8_t getTransportMode();    
+    int8_t getTransportMode();
 
     void setAperture(float aperture);
     float getAperture();
@@ -121,7 +121,7 @@ public:
     int16_t getFrameHeight();
 
     void setFormatFlags(int8_t flags);
-    int8_t getFormatFlags();    
+    int8_t getFormatFlags();
 
     void setWhiteBalance(int16_t whiteBalance);
     int16_t getWhiteBalance();
