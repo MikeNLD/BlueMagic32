@@ -1,5 +1,11 @@
+#ifndef BlueMagic32_h
+
+#define BlueMagic32_h
+
 #include "BlueMagicCameraConnection.h"
 #include "BlueMagicCameraController.h"
 
-BlueMagicCameraConnection BMDConnection;
-BlueMagicCameraController *BMDControl;
+extern BlueMagicCameraConnection BMDConnection;
+extern BlueMagicCameraController *BMDControl;
+
+#endif
