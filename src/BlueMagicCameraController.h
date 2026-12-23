@@ -36,7 +36,6 @@ class BlueMagicCameraController
 {
 public:
   ~BlueMagicCameraController();
-  BlueMagicCameraController();
 
   bool changed();
 

@@ -331,8 +331,11 @@ BlueMagicCameraConnection::~BlueMagicCameraConnection()
   {
     delete _pref;
   }
+  if (_init)
+  {
+    BLEDevice::deinit(true);
+  }
   _init = false;
-  BLEDevice::deinit(true);
 }
 
 void BlueMagicCameraConnection::begin()
