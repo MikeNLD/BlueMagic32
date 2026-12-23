@@ -90,7 +90,7 @@ public:
     void setAperture(float aperture);
     float getAperture();
 
-    void setFocus(float aperture);
+    void setFocus(float focus);
     float getFocus();
 
     void setZoom(int16_t zoom);

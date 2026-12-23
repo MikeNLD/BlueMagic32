@@ -126,6 +126,14 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
     blu->setZoom(zoom);
   }
 
+  // focus (fixed-point 5.11: 0.0 is near, 1.0 is far)
+  if (pData[4] == 0 && pData[5] == 0 && pData[6] == 128)
+  {
+    changed = true;
+    int16_t focus = (int16_t)(pData[8] | (pData[9] << 8));
+    blu->setFocus(focus / 2048.0f);
+  }
+
   // aperture
   if (pData[4] == 0 && pData[5] == 2)
   {
