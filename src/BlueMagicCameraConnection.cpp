@@ -1,5 +1,7 @@
 #include "BlueMagicCameraConnection.h"
 
+#include <vector>
+
 #if defined(CONFIG_NIMBLE_ENABLED)
 #include <host/ble_store.h>
 #endif
@@ -1138,15 +1140,15 @@ void BlueMagicCameraConnection::clearPairing()
   }
 #if defined(CONFIG_BLUEDROID_ENABLED)
   int dev_num = esp_ble_get_bond_device_num();
-
-  esp_ble_bond_dev_t *dev_list = (esp_ble_bond_dev_t *)malloc(sizeof(esp_ble_bond_dev_t) * dev_num);
-  esp_ble_get_bond_device_list(&dev_num, dev_list);
-  for (int i = 0; i < dev_num; i++)
+  if (dev_num > 0)
   {
-    esp_ble_remove_bond_device(dev_list[i].bd_addr);
+    std::vector<esp_ble_bond_dev_t> dev_list(dev_num);
+    esp_ble_get_bond_device_list(&dev_num, dev_list.data());
+    for (int i = 0; i < dev_num; i++)
+    {
+      esp_ble_remove_bond_device(dev_list[i].bd_addr);
+    }
   }
-
-  free(dev_list);
 #else
   ble_store_clear();
 #endif
