@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Arduino Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          compliance: strict
+          library-manager: submit
+
+  checks:
+    name: Static checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install clang-format==18.1.3 codespell==2.4.1
+          sudo apt-get update
+          sudo apt-get install -y cppcheck
+      - name: clang-format
+        run: clang-format --dry-run --Werror src/*.h src/*.cpp examples/*/*.ino
+      - name: codespell
+        run: codespell
+      - name: cppcheck
+        run: >-
+          cppcheck --enable=all --std=c++17 --language=c++ --error-exitcode=1 --quiet
+          --suppress=missingIncludeSystem --suppress=missingInclude --suppress=unusedFunction
+          --suppress=checkersReport --suppress=constParameterCallback src/
+      - name: Trailing whitespace
+        run: |
+          if git grep -nIE '[[:space:]]+$' -- . ':!docs'; then
+            exit 1
+          fi
+      - name: Final newline
+        run: |
+          status=0
+          for file in $(git ls-files ':!docs'); do
+            if [ -s "$file" ] && [ -n "$(tail -c1 "$file")" ]; then
+              echo "Missing final newline: $file"
+              status=1
+            fi
+          done
+          exit $status
+
+  build:
+    name: Build ${{ matrix.board }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [esp32, esp32s3, esp32c3, esp32c5, esp32c6, esp32h2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp32:esp32:${{ matrix.board }}
+          platforms: |
+            - name: esp32:esp32
+              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+              version: 3.3.13
+          libraries: |
+            - source-path: ./
+          sketch-paths: |
+            - examples/Basic_Remote_Trigger
+            - examples/Multi_Camera
+          cli-compile-flags: |
+            - --warnings
+            - all
