@@ -316,6 +316,8 @@ class MySecurity : public BLESecurityCallbacks
 #endif
 };
 
+static MySecurity securityCallbacks;
+
 BlueMagicCameraConnection::BlueMagicCameraConnection()
 {
 }
@@ -370,12 +372,13 @@ void BlueMagicCameraConnection::begin(const String &name)
 #if defined(CONFIG_BLUEDROID_ENABLED)
   BLESecurity::setEncryptionLevel(ESP_BLE_SEC_ENCRYPT);
 #endif
-  BLEDevice::setSecurityCallbacks(new MySecurity());
+  BLEDevice::setSecurityCallbacks(&securityCallbacks);
 
-  BLESecurity *pSecurity = new BLESecurity();
-  pSecurity->setAuthenticationMode(ESP_LE_AUTH_REQ_SC_BOND);
-  pSecurity->setCapability(ESP_IO_CAP_IN);
-  pSecurity->setRespEncryptionKey(ESP_BLE_ENC_KEY_MASK | ESP_BLE_ID_KEY_MASK);
+  BLESecurity::setKeySize();
+  BLESecurity::setInitEncryptionKey(ESP_BLE_ENC_KEY_MASK | ESP_BLE_ID_KEY_MASK);
+  BLESecurity::setRespEncryptionKey(ESP_BLE_ENC_KEY_MASK | ESP_BLE_ID_KEY_MASK);
+  BLESecurity::setAuthenticationMode(ESP_LE_AUTH_REQ_SC_BOND);
+  BLESecurity::setCapability(ESP_IO_CAP_IN);
 
   _init = true;
 }
