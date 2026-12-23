@@ -121,7 +121,7 @@ private:
   BLERemoteCharacteristic *volatile _cameraControl;
   BlueMagicState *_state = BlueMagicState::getInstance();
   uint8_t _cameraIndex = 255;
-  uint32_t mapFloat(float value);
+  static uint32_t mapFloat(float value);
   bool write(uint8_t *data, size_t len);
   bool send(uint8_t *data, size_t len);
   bool videoMode(int16_t frameRate, int16_t sensorFrameRate, int16_t width, int16_t height, int16_t flags);
