@@ -117,7 +117,7 @@ public:
 
 private:
   friend class BlueMagicCameraConnection;
-  BlueMagicCameraController(BLERemoteCharacteristic *outgoingCameraControl);
+  explicit BlueMagicCameraController(BLERemoteCharacteristic *outgoingCameraControl);
   BLERemoteCharacteristic *volatile _cameraControl;
   BlueMagicState *_state = BlueMagicState::getInstance();
   uint8_t _cameraIndex = 255;

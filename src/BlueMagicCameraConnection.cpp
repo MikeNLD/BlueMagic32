@@ -238,7 +238,7 @@ static MyAdvertisedDeviceCallbacks advertisedDeviceCallbacks;
 class BlueMagicClientCallbacks : public BLEClientCallbacks
 {
 public:
-  BlueMagicClientCallbacks(BlueMagicCameraConnection *connection) : _connection(connection) {}
+  explicit BlueMagicClientCallbacks(BlueMagicCameraConnection *connection) : _connection(connection) {}
 
   void onConnect(BLEClient *client) {}
 
