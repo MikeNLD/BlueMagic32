@@ -356,17 +356,25 @@ int16_t BlueMagicCameraController::getTint()
   return _state->getTint();
 }
 
+bool BlueMagicCameraController::videoMode(int16_t frameRate, int16_t sensorFrameRate, int16_t width, int16_t height, int16_t flags)
+{
+  if (frameRate <= 0 || sensorFrameRate < 0 || width <= 0 || height <= 0)
+  {
+    return false;
+  }
+  int16_t values[5] = {frameRate, sensorFrameRate, width, height, flags};
+  uint8_t data[18] = {255, 14, 0, 0, 1, 9, 2, 0};
+  for (uint8_t i = 0; i < 5; i++)
+  {
+    data[8 + i * 2] = values[i] & 0xff;
+    data[9 + i * 2] = (values[i] >> 8) & 0xff;
+  }
+  return write(data, 18);
+}
+
 void BlueMagicCameraController::frameRate(int16_t frameRate)
 {
-  // if (frameRate < 0)
-  //   return;
-
-  uint8_t frL = frameRate & 0xff;
-  uint8_t frH = (frameRate >> 8);
-
-  // uint8_t data[18] = {255, 8, 0, 0, 1, 9, 2, 0, frL, frH, 0, 0, 0, 0, 0, 0, 0, 0};
-  uint8_t data[18] = {255, 14, 0, 0, 1, 9, 2, 0, frL, frH, frL, frH, 0, 0, 0, 0, 0, 0};
-  write(data, 12);
+  videoMode(frameRate, _state->getSensorFrameRate(), _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
 }
 
 int16_t BlueMagicCameraController::getFrameRate()
@@ -376,14 +384,7 @@ int16_t BlueMagicCameraController::getFrameRate()
 
 void BlueMagicCameraController::sensorFrameRate(int16_t sensorFrameRate)
 {
-  if (sensorFrameRate < 0)
-    return;
-
-  uint8_t sfrL = sensorFrameRate & 0xff;
-  uint8_t sfrH = (sensorFrameRate >> 8);
-
-  uint8_t data[18] = {255, 8, 0, 0, 1, 9, 2, 0, 0, 0, sfrL, sfrH, 0, 0, 0, 0, 0, 0};
-  write(data, 18);
+  videoMode(_state->getFrameRate(), sensorFrameRate, _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
 }
 
 int16_t BlueMagicCameraController::getSensorFrameRate()
