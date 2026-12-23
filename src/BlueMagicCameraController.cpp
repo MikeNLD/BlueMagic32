@@ -182,12 +182,15 @@ void BlueMagicCameraController::ois(bool enabled)
   {
     data[8] = 1;
   }
-  write(data, 10);
+  if (write(data, 10))
+  {
+    _state->setOis(enabled);
+  }
 }
 
 bool BlueMagicCameraController::getOis()
 {
-  return true;
+  return _state->getOis();
 }
 
 void BlueMagicCameraController::codec(CODEC_TYPE c, CODEC_QUALITY q)

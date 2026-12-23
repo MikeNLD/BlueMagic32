@@ -19,6 +19,7 @@ private:
 
   float _aperture = 0;
   float _focus = 0;
+  bool _ois = true;
   int16_t _zoom = 0;
 
   int32_t _iso = 0;
@@ -92,6 +93,9 @@ public:
 
   void setFocus(float focus);
   float getFocus();
+
+  void setOis(bool enabled);
+  bool getOis();
 
   void setZoom(int16_t zoom);
   int16_t getZoom();

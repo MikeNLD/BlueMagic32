@@ -25,6 +25,7 @@ void BlueMagicState::reset()
   _status = 0;
   _aperture = 0;
   _focus = 0;
+  _ois = true;
   _zoom = 0;
   _iso = 0;
   _shutter = 0;
@@ -206,6 +207,16 @@ void BlueMagicState::setFocus(float focus)
 float BlueMagicState::getFocus()
 {
   return _focus;
+}
+
+void BlueMagicState::setOis(bool enabled)
+{
+  _ois = enabled;
+}
+
+bool BlueMagicState::getOis()
+{
+  return _ois;
 }
 
 void BlueMagicState::setZoom(int16_t zoom)

@@ -136,6 +136,13 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
     blu->setFocus(focus / 2048.0f);
   }
 
+  // optical image stabilization (boolean)
+  if (pData[4] == 0 && pData[5] == 6 && pData[6] == 0)
+  {
+    changed = true;
+    blu->setOis(pData[8] != 0);
+  }
+
   // aperture
   if (pData[4] == 0 && pData[5] == 2)
   {
