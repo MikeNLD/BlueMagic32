@@ -376,7 +376,7 @@ bool BlueMagicCameraController::videoMode(int16_t frameRate, int16_t sensorFrame
   {
     return false;
   }
-  int16_t values[5] = {frameRate, sensorFrameRate, width, height, flags};
+  const int16_t values[5] = {frameRate, sensorFrameRate, width, height, flags};
   uint8_t data[18] = {255, 14, 0, 0, 1, 9, 2, 0};
   for (uint8_t i = 0; i < 5; i++)
   {

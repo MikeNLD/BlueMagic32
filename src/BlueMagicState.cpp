@@ -47,7 +47,7 @@ void BlueMagicState::reset()
     portEXIT_CRITICAL(&_mux);
 }
 
-void BlueMagicState::storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, uint8_t *data, size_t length)
+void BlueMagicState::storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, const uint8_t *data, size_t length)
 {
     if (length > BLUEMAGIC_MAX_DATA_LENGTH)
     {
@@ -79,7 +79,7 @@ bool BlueMagicState::changed()
     return takeFlag(&_changed);
 }
 
-void BlueMagicState::settingsNotify(bool changed, uint8_t *data, size_t length)
+void BlueMagicState::settingsNotify(bool changed, const uint8_t *data, size_t length)
 {
     storeData(_settingsData, &_settingsLength, &_settingsChanged, changed, data, length);
 }
@@ -99,7 +99,7 @@ size_t BlueMagicState::settingsDataLength()
     return _settingsLength;
 }
 
-void BlueMagicState::timecodeNotify(bool changed, uint8_t *data, size_t length)
+void BlueMagicState::timecodeNotify(bool changed, const uint8_t *data, size_t length)
 {
     storeData(_timecodeData, &_timecodeLength, &_timecodeChanged, changed, data, length);
 }
@@ -119,7 +119,7 @@ size_t BlueMagicState::timecodeDataLength()
     return _timecodeLength;
 }
 
-void BlueMagicState::statusNotify(bool changed, uint8_t *data, size_t length)
+void BlueMagicState::statusNotify(bool changed, const uint8_t *data, size_t length)
 {
     storeData(_statusData, &_statusLength, &_statusChanged, changed, data, length);
 }

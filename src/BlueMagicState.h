@@ -51,7 +51,7 @@ private:
 
     portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
 
-    void storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, uint8_t *data, size_t length);
+    void storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, const uint8_t *data, size_t length);
     bool takeFlag(volatile bool *flag);
 
 public:
@@ -62,17 +62,17 @@ public:
     void setChanged(bool changed);
     bool changed();
 
-    void settingsNotify(bool changed, uint8_t *data, size_t length);
+    void settingsNotify(bool changed, const uint8_t *data, size_t length);
     bool settingsChanged();
     uint8_t *settingsData();
     size_t settingsDataLength();
 
-    void timecodeNotify(bool changed, uint8_t *data, size_t length);
+    void timecodeNotify(bool changed, const uint8_t *data, size_t length);
     bool timecodeChanged();
     uint8_t *timecodeData();
     size_t timecodeDataLength();
 
-    void statusNotify(bool changed, uint8_t *data, size_t length);
+    void statusNotify(bool changed, const uint8_t *data, size_t length);
     bool statusChanged();
     uint8_t *statusData();
     size_t statusDataLength();
