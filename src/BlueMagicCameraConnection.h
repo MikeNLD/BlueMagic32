@@ -63,6 +63,8 @@ class BlueMagicCameraConnection
 public:
   BlueMagicCameraConnection();
   ~BlueMagicCameraConnection();
+  BlueMagicCameraConnection(const BlueMagicCameraConnection &) = delete;
+  BlueMagicCameraConnection &operator=(const BlueMagicCameraConnection &) = delete;
 
   void begin();
   void begin(const String &name);
