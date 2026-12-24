@@ -84,9 +84,9 @@ int8_t BlueMagicCameraController::getTransportMode() {
   return _state->getTransportMode();
 }
 
-void BlueMagicCameraController::record(bool record) {
+void BlueMagicCameraController::record(bool recording) {
   uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
-  if (record) {
+  if (recording) {
     data[8] = 2;
   }
   write(data, 12);
@@ -159,12 +159,12 @@ int8_t BlueMagicCameraController::getCodecQuality() {
   return _state->getQuality();
 }
 
-void BlueMagicCameraController::focus(float focus) {
-  if (focus < 0 || focus > 1) {
+void BlueMagicCameraController::focus(float value) {
+  if (value < 0 || value > 1) {
     return;
   }
 
-  uint16_t val = mapFloat(focus);
+  uint16_t val = mapFloat(value);
 
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
@@ -182,12 +182,12 @@ float BlueMagicCameraController::getFocus() {
   return _state->getFocus();
 }
 
-void BlueMagicCameraController::zoom(float zoom) {
-  if (zoom < 0 || zoom > 1) {
+void BlueMagicCameraController::zoom(float value) {
+  if (value < 0 || value > 1) {
     return;
   }
 
-  uint16_t val = mapFloat(zoom);
+  uint16_t val = mapFloat(value);
 
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
@@ -251,27 +251,27 @@ int32_t BlueMagicCameraController::getIso() {
   return _state->getIso();
 }
 
-void BlueMagicCameraController::shutterAngle(float shutter) {
-  if (shutter < 1 || shutter > 360) {
+void BlueMagicCameraController::shutterAngle(float value) {
+  if (value < 1 || value > 360) {
     return;
   }
 
-  shutter = shutter * 100;
+  value = value * 100;
 
-  uint8_t l = int(shutter) & 0xff;
-  uint8_t h = (int(shutter) >> 8);
+  uint8_t l = int(value) & 0xff;
+  uint8_t h = (int(value) >> 8);
 
   uint8_t data[12] = { 255, 8, 0, 0, 1, 11, 3, 0, l, h, 0, 0 };
   write(data, 12);
 }
 
-void BlueMagicCameraController::shutterSpeed(int32_t shutter) {
-  if (shutter < 24 || shutter > 2000) {
+void BlueMagicCameraController::shutterSpeed(int32_t value) {
+  if (value < 24 || value > 2000) {
     return;
   }
 
-  uint8_t l = shutter & 0xff;
-  uint8_t h = (shutter >> 8);
+  uint8_t l = value & 0xff;
+  uint8_t h = (value >> 8);
 
   uint8_t data[12] = { 255, 8, 0, 0, 1, 12, 3, 0, l, h, 0, 0 };
   write(data, 12);

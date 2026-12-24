@@ -295,13 +295,13 @@ int BlueMagicCameraConnection::scanForCameras(uint32_t seconds) {
   return _foundCount;
 }
 
-bool BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stopAtFirst) {
+bool BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stopAtFirstCamera) {
   _foundCount = 0;
   if (!_init) {
     log_w("ignored, call begin() first");
     return false;
   }
-  _stopAtFirstCamera = stopAtFirst;
+  _stopAtFirstCamera = stopAtFirstCamera;
   BLEScan *bleScan = BLEDevice::getScan();
   bleScan->clearResults();
   bleScan->setAdvertisedDeviceCallbacks(&advertisedDeviceCallbacks);
