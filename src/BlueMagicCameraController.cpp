@@ -102,11 +102,7 @@ void BlueMagicCameraController::toggleRecording() {
 }
 
 bool BlueMagicCameraController::isRecording() {
-  int8_t mode = getTransportMode();
-  if (mode == 2) {
-    return true;
-  }
-  return false;
+  return getTransportMode() == 2;
 }
 
 void BlueMagicCameraController::play(bool play) {
@@ -118,11 +114,7 @@ void BlueMagicCameraController::play(bool play) {
 }
 
 bool BlueMagicCameraController::isPlaying() {
-  int8_t mode = getTransportMode();
-  if (mode == 1) {
-    return true;
-  }
-  return false;
+  return getTransportMode() == 1;
 }
 
 void BlueMagicCameraController::preview(bool preview) {
@@ -135,11 +127,7 @@ void BlueMagicCameraController::preview(bool preview) {
 }
 
 bool BlueMagicCameraController::isPreviewing() {
-  int8_t mode = getTransportMode();
-  if (mode == 0) {
-    return true;
-  }
-  return false;
+  return getTransportMode() == 0;
 }
 
 void BlueMagicCameraController::ois(bool enabled) {
