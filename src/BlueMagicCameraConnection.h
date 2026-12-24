@@ -75,12 +75,12 @@ public:
   bool scan(bool active, int duration);
 
   int scanForCameras(uint32_t seconds = 5);
-  uint8_t foundCameraCount();
-  String foundCameraName(uint8_t index);
-  String foundCameraAddress(uint8_t index);
-  int foundCameraRssi(uint8_t index);
-  bool foundCameraIsStored(uint8_t index);
-  int foundCameraStoredIndex(uint8_t index);
+  uint8_t foundCameraCount() const;
+  String foundCameraName(uint8_t index) const;
+  String foundCameraAddress(uint8_t index) const;
+  int foundCameraRssi(uint8_t index) const;
+  bool foundCameraIsStored(uint8_t index) const;
+  int foundCameraStoredIndex(uint8_t index) const;
 
   BlueMagicCameraController *pair(uint8_t foundIndex);
 
@@ -91,15 +91,15 @@ public:
 
   bool clearPairing();
 
-  uint8_t cameraCount();
-  String cameraName(uint8_t index);
-  String cameraAddress(uint8_t index);
+  uint8_t cameraCount() const;
+  String cameraName(uint8_t index) const;
+  String cameraAddress(uint8_t index) const;
   bool renameCamera(uint8_t index, const String &name);
   void forgetCamera(uint8_t index);
 
-  bool available();
-  BlueMagicConnectResult lastConnectResult();
-  int connectedIndex();
+  bool available() const;
+  BlueMagicConnectResult lastConnectResult() const;
+  int connectedIndex() const;
 
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);
@@ -170,7 +170,7 @@ private:
   bool abortConnection(BlueMagicConnectResult result);
   void onCameraDisconnected();
 
-  int connected();
+  int connected() const;
 
   void setController();
 
@@ -180,13 +180,13 @@ private:
   void loadCameras();
   void saveCameras();
   void migrateLegacyPairing();
-  BLEAddress cameraBLEAddress(uint8_t index);
-  int findCamera(BLEAddress address);
-  int lastUsedCamera();
+  BLEAddress cameraBLEAddress(uint8_t index) const;
+  int findCamera(BLEAddress address) const;
+  int lastUsedCamera() const;
   int addCamera(BLEAddress address, const String &name);
   void markUsed(uint8_t index);
   void removeBond(uint8_t index);
-  int leastRecentlyUsedCamera();
+  int leastRecentlyUsedCamera() const;
   bool connectToCamera(uint8_t index);
   String readCameraName();
   void announceConnecting(const String &name, const String &address);

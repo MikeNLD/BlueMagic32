@@ -42,79 +42,79 @@ public:
 
   bool settingsChanged();
   uint8_t *settingsData();
-  size_t settingsDataLength();
+  size_t settingsDataLength() const;
 
   bool timecodeChanged();
   uint8_t *timecodeData();
-  size_t timecodeDataLength();
+  size_t timecodeDataLength() const;
 
   bool statusChanged();
   uint8_t *statusData();
-  size_t statusDataLength();
+  size_t statusDataLength() const;
 
   void setCamera(uint8_t index);
   void custom(uint8_t *data, size_t len);
 
-  uint8_t getCameraStatus();
+  uint8_t getCameraStatus() const;
 
-  int8_t getTransportMode();
+  int8_t getTransportMode() const;
 
   void record(bool recording);
   void toggleRecording();
-  bool isRecording();
+  bool isRecording() const;
 
   void play(bool play);
-  bool isPlaying();
+  bool isPlaying() const;
 
   void preview(bool preview);
-  bool isPreviewing();
+  bool isPreviewing() const;
 
   void codec(CODEC_TYPE c, CODEC_QUALITY q);
-  int8_t getCodecType();
-  int8_t getCodecQuality();
+  int8_t getCodecType() const;
+  int8_t getCodecQuality() const;
 
   void focus(float value);
-  float getFocus();
+  float getFocus() const;
   void instantAutoFocus();
 
   void ois(bool enabled);
-  bool getOis();
+  bool getOis() const;
 
   void zoom(float value);
-  float getZoom();
+  float getZoom() const;
 
   void aperture(float value);
   void autoAperture();
-  float getAperture();
+  float getAperture() const;
 
   void autoExposureMode(int value);
 
   void iso(int32_t iso);
-  int32_t getIso();
+  int32_t getIso() const;
 
   void shutterSpeed(int32_t value);
   void shutterAngle(float value);
-  float getShutter();
+  float getShutter() const;
 
   void whiteBalance(int16_t whiteBalance, int16_t tint);
   void autoWhiteBalance();
-  int16_t getWhiteBalance();
-  int16_t getTint();
+  int16_t getWhiteBalance() const;
+  int16_t getTint() const;
 
   void frameRate(int16_t frameRate);
-  int16_t getFrameRate();
+  int16_t getFrameRate() const;
 
   void sensorFrameRate(int16_t sensorFrameRate);
-  int16_t getSensorFrameRate();
+  int16_t getSensorFrameRate() const;
 
   void resolution(int16_t width, int16_t height);
-  int16_t getFrameWidth();
-  int16_t getFrameHeight();
+  int16_t getFrameWidth() const;
+  int16_t getFrameHeight() const;
 
-  int8_t getFormatFlags();
+  int8_t getFormatFlags() const;
 
-  String timecode();
-  uint32_t timecodeRaw();
+  String timecode() const;
+  uint32_t timecodeRaw() const;
 
 private:
   friend class BlueMagicCameraConnection;

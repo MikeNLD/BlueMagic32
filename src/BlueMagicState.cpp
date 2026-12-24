@@ -80,7 +80,7 @@ uint8_t *BlueMagicState::settingsData() {
   return _settingsData;
 }
 
-size_t BlueMagicState::settingsDataLength() {
+size_t BlueMagicState::settingsDataLength() const {
   return _settingsLength;
 }
 
@@ -96,7 +96,7 @@ uint8_t *BlueMagicState::timecodeData() {
   return _timecodeData;
 }
 
-size_t BlueMagicState::timecodeDataLength() {
+size_t BlueMagicState::timecodeDataLength() const {
   return _timecodeLength;
 }
 
@@ -112,7 +112,7 @@ uint8_t *BlueMagicState::statusData() {
   return _statusData;
 }
 
-size_t BlueMagicState::statusDataLength() {
+size_t BlueMagicState::statusDataLength() const {
   return _statusLength;
 }
 
@@ -120,7 +120,7 @@ void BlueMagicState::setCameraStatus(uint8_t status) {
   _status = status;
 }
 
-uint8_t BlueMagicState::getCameraStatus() {
+uint8_t BlueMagicState::getCameraStatus() const {
   return _status;
 }
 
@@ -138,7 +138,7 @@ void BlueMagicState::setTimecode(uint8_t H, uint8_t M, uint8_t S, uint8_t f) {
   portEXIT_CRITICAL(&_mux);
 }
 
-String BlueMagicState::getTimecode() {
+String BlueMagicState::getTimecode() const {
   char timecode[12];
   portENTER_CRITICAL(&_mux);
   memcpy(timecode, _timecode, sizeof(timecode));
@@ -146,7 +146,7 @@ String BlueMagicState::getTimecode() {
   return String(timecode);
 }
 
-uint32_t BlueMagicState::getTimecodeRaw() {
+uint32_t BlueMagicState::getTimecodeRaw() const {
   return _timecodeRaw;
 }
 
@@ -154,7 +154,7 @@ void BlueMagicState::setTransportMode(int8_t mode) {
   _transportMode = mode;
 }
 
-int8_t BlueMagicState::getTransportMode() {
+int8_t BlueMagicState::getTransportMode() const {
   return _transportMode;
 }
 
@@ -162,7 +162,7 @@ void BlueMagicState::setAperture(float aperture) {
   _aperture = aperture;
 }
 
-float BlueMagicState::getAperture() {
+float BlueMagicState::getAperture() const {
   return _aperture;
 }
 
@@ -170,7 +170,7 @@ void BlueMagicState::setFocus(float focus) {
   _focus = focus;
 }
 
-float BlueMagicState::getFocus() {
+float BlueMagicState::getFocus() const {
   return _focus;
 }
 
@@ -178,7 +178,7 @@ void BlueMagicState::setOis(bool enabled) {
   _ois = enabled;
 }
 
-bool BlueMagicState::getOis() {
+bool BlueMagicState::getOis() const {
   return _ois;
 }
 
@@ -186,7 +186,7 @@ void BlueMagicState::setZoom(int16_t zoom) {
   _zoom = zoom;
 }
 
-int16_t BlueMagicState::getZoom() {
+int16_t BlueMagicState::getZoom() const {
   return _zoom;
 }
 
@@ -194,7 +194,7 @@ void BlueMagicState::setIso(uint32_t iso) {
   _iso = iso;
 }
 
-int32_t BlueMagicState::getIso() {
+int32_t BlueMagicState::getIso() const {
   return _iso;
 }
 
@@ -202,7 +202,7 @@ void BlueMagicState::setShutter(int32_t shutter) {
   _shutter = shutter;
 }
 
-float BlueMagicState::getShutter() {
+float BlueMagicState::getShutter() const {
   return _shutter;
 }
 
@@ -210,7 +210,7 @@ void BlueMagicState::setCodec(int8_t codec) {
   _codec = codec;
 }
 
-int8_t BlueMagicState::getCodec() {
+int8_t BlueMagicState::getCodec() const {
   return _codec;
 }
 
@@ -218,7 +218,7 @@ void BlueMagicState::setQuality(int8_t quality) {
   _quality = quality;
 }
 
-int8_t BlueMagicState::getQuality() {
+int8_t BlueMagicState::getQuality() const {
   return _quality;
 }
 
@@ -226,7 +226,7 @@ void BlueMagicState::setFrameRate(int16_t frameRate) {
   _frameRate = frameRate;
 }
 
-int16_t BlueMagicState::getFrameRate() {
+int16_t BlueMagicState::getFrameRate() const {
   return _frameRate;
 }
 
@@ -234,7 +234,7 @@ void BlueMagicState::setSensorFrameRate(int16_t sensorFrameRate) {
   _sensorFrameRate = sensorFrameRate;
 }
 
-int16_t BlueMagicState::getSensorFrameRate() {
+int16_t BlueMagicState::getSensorFrameRate() const {
   return _sensorFrameRate;
 }
 
@@ -242,7 +242,7 @@ void BlueMagicState::setFrameWidth(int16_t width) {
   _frameWidth = width;
 }
 
-int16_t BlueMagicState::getFrameWidth() {
+int16_t BlueMagicState::getFrameWidth() const {
   return _frameWidth;
 }
 
@@ -250,7 +250,7 @@ void BlueMagicState::setFrameHeight(int16_t height) {
   _frameHeight = height;
 }
 
-int16_t BlueMagicState::getFrameHeight() {
+int16_t BlueMagicState::getFrameHeight() const {
   return _frameHeight;
 }
 
@@ -258,7 +258,7 @@ void BlueMagicState::setFormatFlags(int8_t flags) {
   _flags = flags;
 }
 
-int8_t BlueMagicState::getFormatFlags() {
+int8_t BlueMagicState::getFormatFlags() const {
   return _flags;
 }
 
@@ -266,7 +266,7 @@ void BlueMagicState::setWhiteBalance(int16_t whiteBalance) {
   _whiteBalance = whiteBalance;
 }
 
-int16_t BlueMagicState::getWhiteBalance() {
+int16_t BlueMagicState::getWhiteBalance() const {
   return _whiteBalance;
 }
 
@@ -274,6 +274,6 @@ void BlueMagicState::setTint(int16_t tint) {
   _tint = tint;
 }
 
-int16_t BlueMagicState::getTint() {
+int16_t BlueMagicState::getTint() const {
   return _tint;
 }

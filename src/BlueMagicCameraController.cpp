@@ -20,7 +20,7 @@ uint8_t *BlueMagicCameraController::settingsData() {
   return _state->settingsData();
 }
 
-size_t BlueMagicCameraController::settingsDataLength() {
+size_t BlueMagicCameraController::settingsDataLength() const {
   return _state->settingsDataLength();
 }
 
@@ -32,7 +32,7 @@ uint8_t *BlueMagicCameraController::timecodeData() {
   return _state->timecodeData();
 }
 
-size_t BlueMagicCameraController::timecodeDataLength() {
+size_t BlueMagicCameraController::timecodeDataLength() const {
   return _state->timecodeDataLength();
 }
 
@@ -44,7 +44,7 @@ uint8_t *BlueMagicCameraController::statusData() {
   return _state->statusData();
 }
 
-size_t BlueMagicCameraController::statusDataLength() {
+size_t BlueMagicCameraController::statusDataLength() const {
   return _state->statusDataLength();
 }
 
@@ -73,11 +73,11 @@ void BlueMagicCameraController::custom(uint8_t *data, size_t len) {
   send(data, len);
 }
 
-uint8_t BlueMagicCameraController::getCameraStatus() {
+uint8_t BlueMagicCameraController::getCameraStatus() const {
   return _state->getCameraStatus();
 }
 
-int8_t BlueMagicCameraController::getTransportMode() {
+int8_t BlueMagicCameraController::getTransportMode() const {
   return _state->getTransportMode();
 }
 
@@ -98,7 +98,7 @@ void BlueMagicCameraController::toggleRecording() {
   write(data, 12);
 }
 
-bool BlueMagicCameraController::isRecording() {
+bool BlueMagicCameraController::isRecording() const {
   return getTransportMode() == 2;
 }
 
@@ -110,7 +110,7 @@ void BlueMagicCameraController::play(bool play) {
   write(data, 12);
 }
 
-bool BlueMagicCameraController::isPlaying() {
+bool BlueMagicCameraController::isPlaying() const {
   return getTransportMode() == 1;
 }
 
@@ -123,7 +123,7 @@ void BlueMagicCameraController::preview(bool preview) {
   write(data, 12);
 }
 
-bool BlueMagicCameraController::isPreviewing() {
+bool BlueMagicCameraController::isPreviewing() const {
   return getTransportMode() == 0;
 }
 
@@ -137,7 +137,7 @@ void BlueMagicCameraController::ois(bool enabled) {
   }
 }
 
-bool BlueMagicCameraController::getOis() {
+bool BlueMagicCameraController::getOis() const {
   return _state->getOis();
 }
 
@@ -148,11 +148,11 @@ void BlueMagicCameraController::codec(CODEC_TYPE c, CODEC_QUALITY q) {
   write(data, 12);
 }
 
-int8_t BlueMagicCameraController::getCodecType() {
+int8_t BlueMagicCameraController::getCodecType() const {
   return _state->getCodec();
 }
 
-int8_t BlueMagicCameraController::getCodecQuality() {
+int8_t BlueMagicCameraController::getCodecQuality() const {
   return _state->getQuality();
 }
 
@@ -175,7 +175,7 @@ void BlueMagicCameraController::instantAutoFocus() {
   write(data, 12);
 }
 
-float BlueMagicCameraController::getFocus() {
+float BlueMagicCameraController::getFocus() const {
   return _state->getFocus();
 }
 
@@ -193,7 +193,7 @@ void BlueMagicCameraController::zoom(float value) {
   write(data, 10);
 }
 
-float BlueMagicCameraController::getZoom() {
+float BlueMagicCameraController::getZoom() const {
   return _state->getZoom();
 }
 
@@ -226,7 +226,7 @@ void BlueMagicCameraController::autoExposureMode(int value) {
   write(data, 12);
 }
 
-float BlueMagicCameraController::getAperture() {
+float BlueMagicCameraController::getAperture() const {
   return _state->getAperture();
 }
 
@@ -244,7 +244,7 @@ void BlueMagicCameraController::iso(int32_t iso) {
   write(data, 12);
 }
 
-int32_t BlueMagicCameraController::getIso() {
+int32_t BlueMagicCameraController::getIso() const {
   return _state->getIso();
 }
 
@@ -274,7 +274,7 @@ void BlueMagicCameraController::shutterSpeed(int32_t value) {
   write(data, 12);
 }
 
-float BlueMagicCameraController::getShutter() {
+float BlueMagicCameraController::getShutter() const {
   return _state->getShutter() / 100;
 }
 
@@ -301,11 +301,11 @@ void BlueMagicCameraController::autoWhiteBalance() {
   write(data, 12);
 }
 
-int16_t BlueMagicCameraController::getWhiteBalance() {
+int16_t BlueMagicCameraController::getWhiteBalance() const {
   return _state->getWhiteBalance();
 }
 
-int16_t BlueMagicCameraController::getTint() {
+int16_t BlueMagicCameraController::getTint() const {
   return _state->getTint();
 }
 
@@ -326,7 +326,7 @@ void BlueMagicCameraController::frameRate(int16_t frameRate) {
   videoMode(frameRate, _state->getSensorFrameRate(), _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
 }
 
-int16_t BlueMagicCameraController::getFrameRate() {
+int16_t BlueMagicCameraController::getFrameRate() const {
   return _state->getFrameRate();
 }
 
@@ -334,7 +334,7 @@ void BlueMagicCameraController::sensorFrameRate(int16_t sensorFrameRate) {
   videoMode(_state->getFrameRate(), sensorFrameRate, _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
 }
 
-int16_t BlueMagicCameraController::getSensorFrameRate() {
+int16_t BlueMagicCameraController::getSensorFrameRate() const {
   return _state->getSensorFrameRate();
 }
 
@@ -342,22 +342,22 @@ void BlueMagicCameraController::resolution(int16_t width, int16_t height) {
   videoMode(_state->getFrameRate(), _state->getSensorFrameRate(), width, height, _state->getFormatFlags());
 }
 
-int16_t BlueMagicCameraController::getFrameWidth() {
+int16_t BlueMagicCameraController::getFrameWidth() const {
   return _state->getFrameWidth();
 }
 
-int16_t BlueMagicCameraController::getFrameHeight() {
+int16_t BlueMagicCameraController::getFrameHeight() const {
   return _state->getFrameHeight();
 }
 
-int8_t BlueMagicCameraController::getFormatFlags() {
+int8_t BlueMagicCameraController::getFormatFlags() const {
   return _state->getFormatFlags();
 }
 
-String BlueMagicCameraController::timecode() {
+String BlueMagicCameraController::timecode() const {
   return _state->getTimecode();
 }
 
-uint32_t BlueMagicCameraController::timecodeRaw() {
+uint32_t BlueMagicCameraController::timecodeRaw() const {
   return _state->getTimecodeRaw();
 }

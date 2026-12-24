@@ -395,11 +395,11 @@ uint32_t BlueMagicCameraConnection::requestPinCode() {
   return pinCode;
 }
 
-uint8_t BlueMagicCameraConnection::foundCameraCount() {
+uint8_t BlueMagicCameraConnection::foundCameraCount() const {
   return _foundCount;
 }
 
-String BlueMagicCameraConnection::foundCameraName(uint8_t index) {
+String BlueMagicCameraConnection::foundCameraName(uint8_t index) const {
   if (index >= _foundCount) {
     return "";
   }
@@ -413,31 +413,31 @@ String BlueMagicCameraConnection::foundCameraName(uint8_t index) {
   return _foundCameras[index].address.toString();
 }
 
-String BlueMagicCameraConnection::foundCameraAddress(uint8_t index) {
+String BlueMagicCameraConnection::foundCameraAddress(uint8_t index) const {
   return index < _foundCount ? _foundCameras[index].address.toString() : String("");
 }
 
-int BlueMagicCameraConnection::foundCameraRssi(uint8_t index) {
+int BlueMagicCameraConnection::foundCameraRssi(uint8_t index) const {
   return index < _foundCount ? _foundCameras[index].rssi : 0;
 }
 
-bool BlueMagicCameraConnection::foundCameraIsStored(uint8_t index) {
+bool BlueMagicCameraConnection::foundCameraIsStored(uint8_t index) const {
   return foundCameraStoredIndex(index) >= 0;
 }
 
-int BlueMagicCameraConnection::foundCameraStoredIndex(uint8_t index) {
+int BlueMagicCameraConnection::foundCameraStoredIndex(uint8_t index) const {
   return index < _foundCount ? findCamera(_foundCameras[index].address) : -1;
 }
 
-int BlueMagicCameraConnection::connected() {
+int BlueMagicCameraConnection::connected() const {
   return _connected;
 }
 
-bool BlueMagicCameraConnection::available() {
+bool BlueMagicCameraConnection::available() const {
   return connected() == CAMERA_CONNECTED && (_cameraControl != nullptr);
 }
 
-int BlueMagicCameraConnection::connectedIndex() {
+int BlueMagicCameraConnection::connectedIndex() const {
   return available() ? _connectedIndex : -1;
 }
 
@@ -497,7 +497,7 @@ const char *BlueMagicConnectResultName(BlueMagicConnectResult result) {
   return "unknown";
 }
 
-BlueMagicConnectResult BlueMagicCameraConnection::lastConnectResult() {
+BlueMagicConnectResult BlueMagicCameraConnection::lastConnectResult() const {
   return _lastConnectResult;
 }
 
@@ -679,11 +679,11 @@ void BlueMagicCameraConnection::migrateLegacyPairing() {
   }
 }
 
-BLEAddress BlueMagicCameraConnection::cameraBLEAddress(uint8_t index) {
+BLEAddress BlueMagicCameraConnection::cameraBLEAddress(uint8_t index) const {
   return BLEAddress(String(_cameras[index].address), _cameras[index].addressType);
 }
 
-int BlueMagicCameraConnection::findCamera(BLEAddress address) {
+int BlueMagicCameraConnection::findCamera(BLEAddress address) const {
   String text = address.toString();
   for (uint8_t i = 0; i < _cameraCount; i++) {
     if (text.equalsIgnoreCase(_cameras[i].address)) {
@@ -693,7 +693,7 @@ int BlueMagicCameraConnection::findCamera(BLEAddress address) {
   return -1;
 }
 
-int BlueMagicCameraConnection::lastUsedCamera() {
+int BlueMagicCameraConnection::lastUsedCamera() const {
   int result = -1;
   for (uint8_t i = 0; i < _cameraCount; i++) {
     if (result < 0 || _cameras[i].lastUsed > _cameras[result].lastUsed) {
@@ -893,7 +893,7 @@ String BlueMagicCameraConnection::readCameraName() {
   return name;
 }
 
-int BlueMagicCameraConnection::leastRecentlyUsedCamera() {
+int BlueMagicCameraConnection::leastRecentlyUsedCamera() const {
   int result = -1;
   for (uint8_t i = 0; i < _cameraCount; i++) {
     if (i != _connectedIndex && (result < 0 || _cameras[i].lastUsed < _cameras[result].lastUsed)) {
@@ -903,11 +903,11 @@ int BlueMagicCameraConnection::leastRecentlyUsedCamera() {
   return result < 0 ? 0 : result;
 }
 
-uint8_t BlueMagicCameraConnection::cameraCount() {
+uint8_t BlueMagicCameraConnection::cameraCount() const {
   return _cameraCount;
 }
 
-String BlueMagicCameraConnection::cameraName(uint8_t index) {
+String BlueMagicCameraConnection::cameraName(uint8_t index) const {
   if (index >= _cameraCount) {
     return "";
   }
@@ -917,7 +917,7 @@ String BlueMagicCameraConnection::cameraName(uint8_t index) {
   return String(_cameras[index].address);
 }
 
-String BlueMagicCameraConnection::cameraAddress(uint8_t index) {
+String BlueMagicCameraConnection::cameraAddress(uint8_t index) const {
   return index < _cameraCount ? String(_cameras[index].address) : String("");
 }
 

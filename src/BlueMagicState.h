@@ -49,7 +49,7 @@ private:
   volatile bool _timecodeChanged = false;
   volatile bool _statusChanged = false;
 
-  portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
+  mutable portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
 
   void storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, const uint8_t *data, size_t length);
   bool takeFlag(volatile bool *flag);
@@ -65,72 +65,72 @@ public:
   void settingsNotify(bool changed, const uint8_t *data, size_t length);
   bool settingsChanged();
   uint8_t *settingsData();
-  size_t settingsDataLength();
+  size_t settingsDataLength() const;
 
   void timecodeNotify(bool changed, const uint8_t *data, size_t length);
   bool timecodeChanged();
   uint8_t *timecodeData();
-  size_t timecodeDataLength();
+  size_t timecodeDataLength() const;
 
   void statusNotify(bool changed, const uint8_t *data, size_t length);
   bool statusChanged();
   uint8_t *statusData();
-  size_t statusDataLength();
+  size_t statusDataLength() const;
 
   void setCameraStatus(uint8_t status);
-  uint8_t getCameraStatus();
+  uint8_t getCameraStatus() const;
 
   void setTimecode(uint8_t H, uint8_t M, uint8_t S, uint8_t f);
-  String getTimecode();
-  uint32_t getTimecodeRaw();
+  String getTimecode() const;
+  uint32_t getTimecodeRaw() const;
 
   void setTransportMode(int8_t mode);
-  int8_t getTransportMode();
+  int8_t getTransportMode() const;
 
   void setAperture(float aperture);
-  float getAperture();
+  float getAperture() const;
 
   void setFocus(float focus);
-  float getFocus();
+  float getFocus() const;
 
   void setOis(bool enabled);
-  bool getOis();
+  bool getOis() const;
 
   void setZoom(int16_t zoom);
-  int16_t getZoom();
+  int16_t getZoom() const;
 
   void setIso(uint32_t iso);
-  int32_t getIso();
+  int32_t getIso() const;
 
   void setShutter(int32_t shutter);
-  float getShutter();
+  float getShutter() const;
 
   void setCodec(int8_t codec);
-  int8_t getCodec();
+  int8_t getCodec() const;
 
   void setQuality(int8_t quality);
-  int8_t getQuality();
+  int8_t getQuality() const;
 
   void setFrameRate(int16_t frameRate);
-  int16_t getFrameRate();
+  int16_t getFrameRate() const;
 
   void setSensorFrameRate(int16_t sensorFrameRate);
-  int16_t getSensorFrameRate();
+  int16_t getSensorFrameRate() const;
 
   void setFrameWidth(int16_t width);
-  int16_t getFrameWidth();
+  int16_t getFrameWidth() const;
 
   void setFrameHeight(int16_t height);
-  int16_t getFrameHeight();
+  int16_t getFrameHeight() const;
 
   void setFormatFlags(int8_t flags);
-  int8_t getFormatFlags();
+  int8_t getFormatFlags() const;
 
   void setWhiteBalance(int16_t whiteBalance);
-  int16_t getWhiteBalance();
+  int16_t getWhiteBalance() const;
 
   void setTint(int16_t tint);
-  int16_t getTint();
+  int16_t getTint() const;
 };
 
 #endif
