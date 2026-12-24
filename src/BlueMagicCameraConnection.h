@@ -50,11 +50,11 @@ enum class BlueMagicConnectResult : uint8_t {
 
 const char *BlueMagicConnectResultName(BlueMagicConnectResult result);
 
-typedef std::function<uint32_t()> PinCodeCallback;
-typedef std::function<uint32_t(const String &cameraName, const String &cameraAddress)> CameraPinCodeCallback;
-typedef std::function<void(const String &cameraName, const String &cameraAddress)> ConnectingCallback;
-typedef std::function<void(const String &cameraName, const String &cameraAddress, bool connected)> ConnectResultCallback;
-typedef std::function<void(const String &cameraName, const String &cameraAddress, BlueMagicConnectResult result)> ConnectResultReasonCallback;
+using PinCodeCallback = std::function<uint32_t()>;
+using CameraPinCodeCallback = std::function<uint32_t(const String &cameraName, const String &cameraAddress)>;
+using ConnectingCallback = std::function<void(const String &cameraName, const String &cameraAddress)>;
+using ConnectResultCallback = std::function<void(const String &cameraName, const String &cameraAddress, bool connected)>;
+using ConnectResultReasonCallback = std::function<void(const String &cameraName, const String &cameraAddress, BlueMagicConnectResult result)>;
 
 class BlueMagicClientCallbacks;
 
