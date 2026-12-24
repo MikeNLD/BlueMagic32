@@ -50,7 +50,6 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
 
   if (length < 9 || pData[0] != 255)
   {
-    blu->setChanged(changed);
     return;
   }
 
@@ -173,7 +172,10 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
     blu->setShutter(shutter);
   }
 
-  blu->setChanged(changed);
+  if (changed)
+  {
+    blu->setChanged(true);
+  }
 }
 
 static BlueMagicCameraConnection *activeConnection = nullptr;
