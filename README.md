@@ -108,8 +108,8 @@ if (BMDConnection.available()) {
     // Sets absolute focus, 0.0 near -> 1.0 far
     BMDControl->focus(0.5);
 
-    // Sets white balance to 5600k
-    BMDControl->whiteBalance(5600);
+    // Sets white balance to 5600k and tint to 0
+    BMDControl->whiteBalance(5600, 0);
 
 }
 ```
@@ -125,7 +125,7 @@ if(BMDControl->changed()){
     bool recording = BMDControl->isRecording();
 
     // Get the current shutter setting ( as shutter angle )
-    int shutter = BMDControl->getShutter();
+    float shutter = BMDControl->getShutter();
 
     // Get the current frame rate setting
     int frameRate = BMDControl->getFrameRate();
@@ -266,7 +266,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   uint8_t cameraCount();
   String cameraName(uint8_t index);
   String cameraAddress(uint8_t index);
-  bool renameCamera(uint8_t index, String name);
+  bool renameCamera(uint8_t index, const String &name);
   void forgetCamera(uint8_t index);
 
   bool available();
@@ -328,8 +328,8 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   int32_t getIso();
 
   void shutterSpeed(int32_t value);
-  void shutterAngle(int32_t value);
-  int32_t getShutter();
+  void shutterAngle(float value);
+  float getShutter();
 
   void whiteBalance(int16_t whiteBalance, int16_t tint);
   void autoWhiteBalance();
@@ -346,6 +346,8 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   int16_t getFrameWidth();
   int16_t getFrameHeight();
 
+  int8_t getFormatFlags();
+
   String timecode();
   uint32_t timecodeRaw();
 
@@ -354,12 +356,15 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
 
   bool settingsChanged();
   uint8_t *settingsData();
+  size_t settingsDataLength();
 
   bool timecodeChanged();
   uint8_t *timecodeData();
+  size_t timecodeDataLength();
 
   bool statusChanged();
   uint8_t *statusData();
+  size_t statusDataLength();
 
 ```
 
