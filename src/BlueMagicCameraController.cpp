@@ -8,9 +8,6 @@ BlueMagicCameraController::BlueMagicCameraController(BLERemoteCharacteristic *ou
   _cameraControl = outgoingCameraControl;
 }
 
-BlueMagicCameraController::~BlueMagicCameraController() {
-}
-
 bool BlueMagicCameraController::changed() {
   return _state->changed();
 }

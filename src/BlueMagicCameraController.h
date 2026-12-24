@@ -32,7 +32,7 @@ enum CODEC_QUALITY {
 
 class BlueMagicCameraController {
 public:
-  ~BlueMagicCameraController();
+  ~BlueMagicCameraController() = default;
 
   bool changed();
 

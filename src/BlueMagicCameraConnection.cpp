@@ -223,9 +223,6 @@ class MySecurity : public BLESecurityCallbacks {
 
 static MySecurity securityCallbacks;
 
-BlueMagicCameraConnection::BlueMagicCameraConnection() {
-}
-
 BlueMagicCameraConnection::~BlueMagicCameraConnection() {
   delete _client;
   delete _clientCallbacks;

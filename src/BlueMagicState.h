@@ -8,7 +8,7 @@
 class BlueMagicState {
 private:
   static BlueMagicState *instance;
-  BlueMagicState();
+  BlueMagicState() = default;
   char _timecode[12] = "00:00:00:00";
   volatile uint32_t _timecodeRaw = 0;
 

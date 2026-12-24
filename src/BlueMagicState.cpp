@@ -10,9 +10,6 @@ BlueMagicState *BlueMagicState::getInstance() {
   return instance;
 }
 
-BlueMagicState::BlueMagicState() {
-}
-
 void BlueMagicState::reset() {
   portENTER_CRITICAL(&_mux);
   memcpy(_timecode, "00:00:00:00", sizeof(_timecode));

@@ -61,7 +61,7 @@ class BlueMagicClientCallbacks;
 class BlueMagicCameraConnection {
 
 public:
-  BlueMagicCameraConnection();
+  BlueMagicCameraConnection() = default;
   ~BlueMagicCameraConnection();
   BlueMagicCameraConnection(const BlueMagicCameraConnection &) = delete;
   BlueMagicCameraConnection &operator=(const BlueMagicCameraConnection &) = delete;
