@@ -5,8 +5,7 @@
 
 #define BLUEMAGIC_MAX_DATA_LENGTH 64
 
-class BlueMagicState
-{
+class BlueMagicState {
 private:
   static BlueMagicState *instance;
   BlueMagicState();
@@ -38,9 +37,9 @@ private:
 
   volatile bool _changed = false;
 
-  uint8_t _settingsData[BLUEMAGIC_MAX_DATA_LENGTH] = {0};
-  uint8_t _timecodeData[BLUEMAGIC_MAX_DATA_LENGTH] = {0};
-  uint8_t _statusData[BLUEMAGIC_MAX_DATA_LENGTH] = {0};
+  uint8_t _settingsData[BLUEMAGIC_MAX_DATA_LENGTH] = { 0 };
+  uint8_t _timecodeData[BLUEMAGIC_MAX_DATA_LENGTH] = { 0 };
+  uint8_t _statusData[BLUEMAGIC_MAX_DATA_LENGTH] = { 0 };
 
   size_t _settingsLength = 0;
   size_t _timecodeLength = 0;

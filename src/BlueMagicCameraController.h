@@ -5,16 +5,14 @@
 #include <BLEDevice.h>
 #include "BlueMagicState.h"
 
-enum CODEC_TYPE
-{
+enum CODEC_TYPE {
   RAW = 0,
   DNXHD = 1,
   PRORES = 2,
   BRAW = 3
 };
 
-enum CODEC_QUALITY
-{
+enum CODEC_QUALITY {
   RAW_U = 0,
   RAW_31 = 1,
   RAW_41 = 2,
@@ -32,8 +30,7 @@ enum CODEC_QUALITY
   BRAW_121 = 5
 };
 
-class BlueMagicCameraController
-{
+class BlueMagicCameraController {
 public:
   ~BlueMagicCameraController();
 

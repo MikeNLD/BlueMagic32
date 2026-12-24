@@ -1,8 +1,7 @@
 #include <M5StickC.h>
 #include <BlueMagic32.h>
 
-void setup()
-{
+void setup() {
 
   M5.begin();
   Serial.begin(115200);
@@ -14,28 +13,23 @@ void setup()
   M5.Lcd.fillScreen(TFT_BLACK);
 }
 
-void printOnScreen(int x, int y, String text)
-{
+void printOnScreen(int x, int y, String text) {
   M5.Lcd.setCursor(x, y, 2);
   M5.Lcd.setTextColor(TFT_WHITE);
   M5.Lcd.setTextSize(1);
   M5.Lcd.println(text);
 }
 
-void loop()
-{
+void loop() {
   M5.update();
 
-  if (M5.BtnB.wasPressed())
-  {
+  if (M5.BtnB.wasPressed()) {
     ESP.restart();
   }
 
-  if (BMDConnection.available())
-  {
+  if (BMDConnection.available()) {
 
-    if (BMDControl->changed())
-    {
+    if (BMDControl->changed()) {
 
       M5.Lcd.fillScreen(TFT_BLACK);
 

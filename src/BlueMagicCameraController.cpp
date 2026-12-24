@@ -1,218 +1,176 @@
 #include "BlueMagicCameraController.h"
 
-static double mapf(double val, double in_min, double in_max, double out_min, double out_max)
-{
+static double mapf(double val, double in_min, double in_max, double out_min, double out_max) {
   return (val - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 }
 
-BlueMagicCameraController::BlueMagicCameraController(BLERemoteCharacteristic *outgoingCameraControl)
-{
+BlueMagicCameraController::BlueMagicCameraController(BLERemoteCharacteristic *outgoingCameraControl) {
   _cameraControl = outgoingCameraControl;
 }
 
-BlueMagicCameraController::~BlueMagicCameraController()
-{
+BlueMagicCameraController::~BlueMagicCameraController() {
 }
 
-bool BlueMagicCameraController::changed()
-{
+bool BlueMagicCameraController::changed() {
   return _state->changed();
 }
 
-bool BlueMagicCameraController::settingsChanged()
-{
+bool BlueMagicCameraController::settingsChanged() {
   return _state->settingsChanged();
 }
 
-uint8_t *BlueMagicCameraController::settingsData()
-{
+uint8_t *BlueMagicCameraController::settingsData() {
   return _state->settingsData();
 }
 
-size_t BlueMagicCameraController::settingsDataLength()
-{
+size_t BlueMagicCameraController::settingsDataLength() {
   return _state->settingsDataLength();
 }
 
-bool BlueMagicCameraController::timecodeChanged()
-{
+bool BlueMagicCameraController::timecodeChanged() {
   return _state->timecodeChanged();
 }
 
-uint8_t *BlueMagicCameraController::timecodeData()
-{
+uint8_t *BlueMagicCameraController::timecodeData() {
   return _state->timecodeData();
 }
 
-size_t BlueMagicCameraController::timecodeDataLength()
-{
+size_t BlueMagicCameraController::timecodeDataLength() {
   return _state->timecodeDataLength();
 }
 
-bool BlueMagicCameraController::statusChanged()
-{
+bool BlueMagicCameraController::statusChanged() {
   return _state->statusChanged();
 }
 
-uint8_t *BlueMagicCameraController::statusData()
-{
+uint8_t *BlueMagicCameraController::statusData() {
   return _state->statusData();
 }
 
-size_t BlueMagicCameraController::statusDataLength()
-{
+size_t BlueMagicCameraController::statusDataLength() {
   return _state->statusDataLength();
 }
 
-uint32_t BlueMagicCameraController::mapFloat(float value)
-{
+uint32_t BlueMagicCameraController::mapFloat(float value) {
   return (uint32_t)mapf(value, 0, 1.0, 0, 2047.0);
 }
 
-void BlueMagicCameraController::setCamera(uint8_t index)
-{
+void BlueMagicCameraController::setCamera(uint8_t index) {
   _cameraIndex = index;
 }
 
-bool BlueMagicCameraController::write(uint8_t *data, size_t len)
-{
+bool BlueMagicCameraController::write(uint8_t *data, size_t len) {
   data[0] = _cameraIndex;
   return send(data, len);
 }
 
-bool BlueMagicCameraController::send(uint8_t *data, size_t len)
-{
+bool BlueMagicCameraController::send(uint8_t *data, size_t len) {
   BLERemoteCharacteristic *characteristic = _cameraControl;
-  if (characteristic == nullptr)
-  {
+  if (characteristic == nullptr) {
     return false;
   }
   return characteristic->writeValue(data, len, true);
 }
 
-void BlueMagicCameraController::custom(uint8_t *data, size_t len)
-{
+void BlueMagicCameraController::custom(uint8_t *data, size_t len) {
   send(data, len);
 }
 
-uint8_t BlueMagicCameraController::getCameraStatus()
-{
+uint8_t BlueMagicCameraController::getCameraStatus() {
   return _state->getCameraStatus();
 }
 
-int8_t BlueMagicCameraController::getTransportMode()
-{
+int8_t BlueMagicCameraController::getTransportMode() {
   return _state->getTransportMode();
 }
 
-void BlueMagicCameraController::record(bool record)
-{
-  uint8_t data[12] = {255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0};
-  if (record)
-  {
+void BlueMagicCameraController::record(bool record) {
+  uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
+  if (record) {
     data[8] = 2;
   }
   write(data, 12);
 }
 
-void BlueMagicCameraController::toggleRecording()
-{
+void BlueMagicCameraController::toggleRecording() {
   bool rec = isRecording();
-  uint8_t data[12] = {255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0};
-  if (!rec)
-  {
+  uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
+  if (!rec) {
     data[8] = 2;
   }
   write(data, 12);
 }
 
-bool BlueMagicCameraController::isRecording()
-{
+bool BlueMagicCameraController::isRecording() {
   int8_t mode = getTransportMode();
-  if (mode == 2)
-  {
+  if (mode == 2) {
     return true;
   }
   return false;
 }
 
-void BlueMagicCameraController::play(bool play)
-{
-  uint8_t data[12] = {255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0};
-  if (play)
-  {
+void BlueMagicCameraController::play(bool play) {
+  uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
+  if (play) {
     data[8] = 1;
   }
   write(data, 12);
 }
 
-bool BlueMagicCameraController::isPlaying()
-{
+bool BlueMagicCameraController::isPlaying() {
   int8_t mode = getTransportMode();
-  if (mode == 1)
-  {
+  if (mode == 1) {
     return true;
   }
   return false;
 }
 
-void BlueMagicCameraController::preview(bool preview)
-{
+void BlueMagicCameraController::preview(bool preview) {
   if (!preview)
     return;
 
-  uint8_t data[12] = {255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0};
+  uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
   write(data, 12);
 }
 
-bool BlueMagicCameraController::isPreviewing()
-{
+bool BlueMagicCameraController::isPreviewing() {
   int8_t mode = getTransportMode();
-  if (mode == 0)
-  {
+  if (mode == 0) {
     return true;
   }
   return false;
 }
 
-void BlueMagicCameraController::ois(bool enabled)
-{
-  uint8_t data[10] = {255, 6, 0, 0, 0, 6, 0, 0, 0};
-  if (enabled)
-  {
+void BlueMagicCameraController::ois(bool enabled) {
+  uint8_t data[10] = { 255, 6, 0, 0, 0, 6, 0, 0, 0 };
+  if (enabled) {
     data[8] = 1;
   }
-  if (write(data, 10))
-  {
+  if (write(data, 10)) {
     _state->setOis(enabled);
   }
 }
 
-bool BlueMagicCameraController::getOis()
-{
+bool BlueMagicCameraController::getOis() {
   return _state->getOis();
 }
 
-void BlueMagicCameraController::codec(CODEC_TYPE c, CODEC_QUALITY q)
-{
-  uint8_t data[12] = {255, 5, 0, 0, 10, 0, 1, 0, 0, 0, 0, 0};
+void BlueMagicCameraController::codec(CODEC_TYPE c, CODEC_QUALITY q) {
+  uint8_t data[12] = { 255, 5, 0, 0, 10, 0, 1, 0, 0, 0, 0, 0 };
   data[8] = c;
   data[9] = q;
   write(data, 12);
 }
 
-int8_t BlueMagicCameraController::getCodecType()
-{
+int8_t BlueMagicCameraController::getCodecType() {
   return _state->getCodec();
 }
 
-int8_t BlueMagicCameraController::getCodecQuality()
-{
+int8_t BlueMagicCameraController::getCodecQuality() {
   return _state->getQuality();
 }
 
-void BlueMagicCameraController::focus(float focus)
-{
+void BlueMagicCameraController::focus(float focus) {
   if (focus < 0 || focus > 1)
     return;
 
@@ -221,23 +179,20 @@ void BlueMagicCameraController::focus(float focus)
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
 
-  uint8_t data[10] = {255, 6, 0, 0, 0, 0, 128, 0, xlow, xhigh};
+  uint8_t data[10] = { 255, 6, 0, 0, 0, 0, 128, 0, xlow, xhigh };
   write(data, 10);
 }
 
-void BlueMagicCameraController::instantAutoFocus()
-{
-  uint8_t data[12] = {255, 4, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0};
+void BlueMagicCameraController::instantAutoFocus() {
+  uint8_t data[12] = { 255, 4, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0 };
   write(data, 12);
 }
 
-float BlueMagicCameraController::getFocus()
-{
+float BlueMagicCameraController::getFocus() {
   return _state->getFocus();
 }
 
-void BlueMagicCameraController::zoom(float zoom)
-{
+void BlueMagicCameraController::zoom(float zoom) {
   if (zoom < 0 || zoom > 1)
     return;
 
@@ -246,17 +201,15 @@ void BlueMagicCameraController::zoom(float zoom)
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
 
-  uint8_t data[10] = {255, 6, 0, 0, 0, 8, 128, 0, xlow, xhigh};
+  uint8_t data[10] = { 255, 6, 0, 0, 0, 8, 128, 0, xlow, xhigh };
   write(data, 10);
 }
 
-float BlueMagicCameraController::getZoom()
-{
+float BlueMagicCameraController::getZoom() {
   return _state->getZoom();
 }
 
-void BlueMagicCameraController::aperture(float value)
-{
+void BlueMagicCameraController::aperture(float value) {
   if (value < 0 || value > 1)
     return;
 
@@ -265,53 +218,46 @@ void BlueMagicCameraController::aperture(float value)
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
 
-  uint8_t data[10] = {255, 6, 0, 0, 0, 3, 128, 0, xlow, xhigh};
+  uint8_t data[10] = { 255, 6, 0, 0, 0, 3, 128, 0, xlow, xhigh };
 
   write(data, 10);
 }
 
-void BlueMagicCameraController::autoAperture()
-{
-  uint8_t data[12] = {255, 4, 0, 0, 0, 5, 1, 0, 0, 0, 0, 0};
+void BlueMagicCameraController::autoAperture() {
+  uint8_t data[12] = { 255, 4, 0, 0, 0, 5, 1, 0, 0, 0, 0, 0 };
   write(data, 12);
 }
 
-void BlueMagicCameraController::autoExposureMode(int value)
-{
+void BlueMagicCameraController::autoExposureMode(int value) {
   if (value < 0 || value > 4)
     return;
 
-  uint8_t data[12] = {255, 5, 0, 0, 1, 10, 1, 0, (uint8_t)value, 0, 0, 0};
+  uint8_t data[12] = { 255, 5, 0, 0, 1, 10, 1, 0, (uint8_t)value, 0, 0, 0 };
   write(data, 12);
 }
 
-float BlueMagicCameraController::getAperture()
-{
+float BlueMagicCameraController::getAperture() {
   return _state->getAperture();
 }
 
-void BlueMagicCameraController::iso(int32_t iso)
-{
+void BlueMagicCameraController::iso(int32_t iso) {
 
   if (iso < 0)
     return;
 
-  uint8_t data[12] = {255, 8, 0, 0, 1, 14, 3, 0};
-  for (uint8_t i = 0; i < 4; i++)
-  {
+  uint8_t data[12] = { 255, 8, 0, 0, 1, 14, 3, 0 };
+  for (uint8_t i = 0; i < 4; i++) {
     data[8 + i] = (iso >> (8 * i)) & 0xff;
   }
 
   write(data, 12);
 }
 
-int32_t BlueMagicCameraController::getIso()
-{
+int32_t BlueMagicCameraController::getIso() {
   return _state->getIso();
 }
 
-void BlueMagicCameraController::shutterAngle(float shutter)
-{
+void BlueMagicCameraController::shutterAngle(float shutter) {
   if (shutter < 1 || shutter > 360)
     return;
 
@@ -320,29 +266,26 @@ void BlueMagicCameraController::shutterAngle(float shutter)
   uint8_t l = int(shutter) & 0xff;
   uint8_t h = (int(shutter) >> 8);
 
-  uint8_t data[12] = {255, 8, 0, 0, 1, 11, 3, 0, l, h, 0, 0};
+  uint8_t data[12] = { 255, 8, 0, 0, 1, 11, 3, 0, l, h, 0, 0 };
   write(data, 12);
 }
 
-void BlueMagicCameraController::shutterSpeed(int32_t shutter)
-{
+void BlueMagicCameraController::shutterSpeed(int32_t shutter) {
   if (shutter < 24 || shutter > 2000)
     return;
 
   uint8_t l = shutter & 0xff;
   uint8_t h = (shutter >> 8);
 
-  uint8_t data[12] = {255, 8, 0, 0, 1, 12, 3, 0, l, h, 0, 0};
+  uint8_t data[12] = { 255, 8, 0, 0, 1, 12, 3, 0, l, h, 0, 0 };
   write(data, 12);
 }
 
-float BlueMagicCameraController::getShutter()
-{
+float BlueMagicCameraController::getShutter() {
   return _state->getShutter() / 100;
 }
 
-void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint)
-{
+void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint) {
   if (whiteBalance < 2500 || whiteBalance > 10000)
     return;
   if (tint < -50 || tint > 50)
@@ -354,88 +297,72 @@ void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint)
   uint8_t tL = tint & 0xff;
   uint8_t tH = (static_cast<uint16_t>(tint) >> 8) & 0xff;
 
-  uint8_t data[12] = {255, 8, 0, 0, 1, 2, 2, 0, wbL, wbH, tL, tH};
+  uint8_t data[12] = { 255, 8, 0, 0, 1, 2, 2, 0, wbL, wbH, tL, tH };
   write(data, 12);
 }
 
-void BlueMagicCameraController::autoWhiteBalance()
-{
-  uint8_t data[12] = {255, 4, 0, 0, 1, 3, 1, 0, 0, 0, 0, 0};
+void BlueMagicCameraController::autoWhiteBalance() {
+  uint8_t data[12] = { 255, 4, 0, 0, 1, 3, 1, 0, 0, 0, 0, 0 };
   write(data, 12);
 }
 
-int16_t BlueMagicCameraController::getWhiteBalance()
-{
+int16_t BlueMagicCameraController::getWhiteBalance() {
   return _state->getWhiteBalance();
 }
 
-int16_t BlueMagicCameraController::getTint()
-{
+int16_t BlueMagicCameraController::getTint() {
   return _state->getTint();
 }
 
-bool BlueMagicCameraController::videoMode(int16_t frameRate, int16_t sensorFrameRate, int16_t width, int16_t height, int16_t flags)
-{
-  if (frameRate <= 0 || sensorFrameRate < 0 || width <= 0 || height <= 0)
-  {
+bool BlueMagicCameraController::videoMode(int16_t frameRate, int16_t sensorFrameRate, int16_t width, int16_t height, int16_t flags) {
+  if (frameRate <= 0 || sensorFrameRate < 0 || width <= 0 || height <= 0) {
     return false;
   }
-  const int16_t values[5] = {frameRate, sensorFrameRate, width, height, flags};
-  uint8_t data[18] = {255, 14, 0, 0, 1, 9, 2, 0};
-  for (uint8_t i = 0; i < 5; i++)
-  {
+  const int16_t values[5] = { frameRate, sensorFrameRate, width, height, flags };
+  uint8_t data[18] = { 255, 14, 0, 0, 1, 9, 2, 0 };
+  for (uint8_t i = 0; i < 5; i++) {
     data[8 + i * 2] = values[i] & 0xff;
     data[9 + i * 2] = (static_cast<uint16_t>(values[i]) >> 8) & 0xff;
   }
   return write(data, 18);
 }
 
-void BlueMagicCameraController::frameRate(int16_t frameRate)
-{
+void BlueMagicCameraController::frameRate(int16_t frameRate) {
   videoMode(frameRate, _state->getSensorFrameRate(), _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
 }
 
-int16_t BlueMagicCameraController::getFrameRate()
-{
+int16_t BlueMagicCameraController::getFrameRate() {
   return _state->getFrameRate();
 }
 
-void BlueMagicCameraController::sensorFrameRate(int16_t sensorFrameRate)
-{
+void BlueMagicCameraController::sensorFrameRate(int16_t sensorFrameRate) {
   videoMode(_state->getFrameRate(), sensorFrameRate, _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
 }
 
-int16_t BlueMagicCameraController::getSensorFrameRate()
-{
+int16_t BlueMagicCameraController::getSensorFrameRate() {
   return _state->getSensorFrameRate();
 }
 
-void BlueMagicCameraController::resolution(int16_t width, int16_t height)
-{
+void BlueMagicCameraController::resolution(int16_t width, int16_t height) {
   videoMode(_state->getFrameRate(), _state->getSensorFrameRate(), width, height, _state->getFormatFlags());
 }
 
-int16_t BlueMagicCameraController::getFrameWidth()
-{
+int16_t BlueMagicCameraController::getFrameWidth() {
   return _state->getFrameWidth();
 }
 
-int16_t BlueMagicCameraController::getFrameHeight()
-{
+int16_t BlueMagicCameraController::getFrameHeight() {
   return _state->getFrameHeight();
 }
 
-int8_t BlueMagicCameraController::getFormatFlags()
-{
+int8_t BlueMagicCameraController::getFormatFlags() {
   return _state->getFormatFlags();
 }
 
-String BlueMagicCameraController::timecode()
-{
+String BlueMagicCameraController::timecode() {
   return _state->getTimecode();
 }
 
-uint32_t BlueMagicCameraController::timecodeRaw()
-{
+uint32_t BlueMagicCameraController::timecodeRaw() {
   return _state->getTimecodeRaw();
 }

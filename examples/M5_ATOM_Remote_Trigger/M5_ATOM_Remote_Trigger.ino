@@ -1,8 +1,7 @@
 #include "M5Atom.h"
 #include <BlueMagic32.h>
 
-void setup()
-{
+void setup() {
 
   M5.begin(true, false, true);
   Serial.begin(115200);
@@ -13,24 +12,18 @@ void setup()
   BMDControl = BMDConnection.connect();
 }
 
-void loop()
-{
+void loop() {
   M5.update();
 
-  if (BMDConnection.available())
-  {
+  if (BMDConnection.available()) {
 
-    if (M5.Btn.wasPressed())
-    {
+    if (M5.Btn.wasPressed()) {
       BMDControl->toggleRecording();
     }
 
-    if (BMDControl->isRecording())
-    {
+    if (BMDControl->isRecording()) {
       M5.dis.drawpix(0, 0x00ff00);
-    }
-    else
-    {
+    } else {
       M5.dis.drawpix(0, 0xffffff);
     }
   }

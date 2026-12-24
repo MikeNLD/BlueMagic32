@@ -9,8 +9,7 @@
 #include "BlueMagicState.h"
 #include "BlueMagicCameraController.h"
 
-enum CONNECTION_STATE
-{
+enum CONNECTION_STATE {
   CAMERA_CONNECTED = 1,
   CAMERA_DISCONNECTED = 2,
   CAMERA_CONNECTING = 3
@@ -33,16 +32,14 @@ enum CONNECTION_STATE
 #define BLUEMAGIC_CAMERA_NAME_LENGTH 32
 #define BLUEMAGIC_MAX_FOUND_CAMERAS 8
 
-struct BlueMagicCameraRecord
-{
+struct BlueMagicCameraRecord {
   char address[18];
   uint8_t addressType;
   char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1];
   uint32_t lastUsed;
 };
 
-enum class BlueMagicConnectResult : uint8_t
-{
+enum class BlueMagicConnectResult : uint8_t {
   CONNECTED,
   NO_CAMERA,
   UNREACHABLE,
@@ -61,8 +58,7 @@ typedef std::function<void(const String &cameraName, const String &cameraAddress
 
 class BlueMagicClientCallbacks;
 
-class BlueMagicCameraConnection
-{
+class BlueMagicCameraConnection {
 
 public:
   BlueMagicCameraConnection();
@@ -117,8 +113,7 @@ private:
   friend class MyAdvertisedDeviceCallbacks;
   friend class MySecurity;
 
-  struct FoundCamera
-  {
+  struct FoundCamera {
     BLEAddress address;
     char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1];
     int rssi;
@@ -142,11 +137,10 @@ private:
   uint8_t _maxAuthFailures = 3;
   bool _fallbackToOtherCameras = false;
   BlueMagicConnectResult _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
-  volatile uint8_t _authFailures[BLUEMAGIC_MAX_CAMERAS] = {0};
+  volatile uint8_t _authFailures[BLUEMAGIC_MAX_CAMERAS] = { 0 };
   volatile int _pendingIndex = -1;
 
-  enum AuthenticationState : uint8_t
-  {
+  enum AuthenticationState : uint8_t {
     AUTHENTICATION_PENDING,
     AUTHENTICATION_SUCCEEDED,
     AUTHENTICATION_FAILED
