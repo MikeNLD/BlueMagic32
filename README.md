@@ -168,6 +168,8 @@ The first byte of a command is the destination camera number; 255 addresses all 
 BMDConnection.setFallbackToOtherCameras(true);
 ```
 
+With the fallback enabled, `connect()` first scans for 3 seconds. A camera that is not in range is skipped, so a switched-off camera does not cost a full connection timeout; if no stored camera is found, the most recently used one is tried anyway.
+
 #### Multiple Cameras
 
 Several cameras can be stored: 3 on ESP32-S3/C3/C5/C6/H2 and 8 on the original ESP32. When the list is full, pairing a new camera forgets the least recently used one.

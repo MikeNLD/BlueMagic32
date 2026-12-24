@@ -885,21 +885,32 @@ BlueMagicCameraController *BlueMagicCameraConnection::connect()
   }
 
   int last = lastUsedCamera();
-  if (connectToCamera(last))
+  if (!_fallbackToOtherCameras || _cameraCount < 2)
+  {
+    return connectToCamera(last) ? _cameraControl : nullptr;
+  }
+
+  runScan(true, 3, false);
+  bool lastInRange = false;
+  bool storedInRange = false;
+  for (uint8_t i = 0; i < _foundCount; i++)
+  {
+    int stored = findCamera(_foundCameras[i].address);
+    lastInRange |= stored == last;
+    storedInRange |= stored >= 0;
+  }
+
+  if ((lastInRange || !storedInRange) && connectToCamera(last))
   {
     return _cameraControl;
   }
 
-  if (_fallbackToOtherCameras && _cameraCount > 1)
+  for (uint8_t i = 0; i < _foundCount; i++)
   {
-    runScan(true, 3, false);
-    for (uint8_t i = 0; i < _foundCount; i++)
+    int stored = findCamera(_foundCameras[i].address);
+    if (stored >= 0 && stored != last && connectToCamera(stored))
     {
-      int stored = findCamera(_foundCameras[i].address);
-      if (stored >= 0 && stored != last && connectToCamera(stored))
-      {
-        return _cameraControl;
-      }
+      return _cameraControl;
     }
   }
 
