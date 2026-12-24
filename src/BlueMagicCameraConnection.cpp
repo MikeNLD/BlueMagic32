@@ -266,6 +266,7 @@ void BlueMagicCameraConnection::begin(String name)
 
   _device.init(_name.c_str());
   _device.setPower(ESP_PWR_LVL_P9);
+  _device.setMTU(256);
 #if defined(CONFIG_BLUEDROID_ENABLED)
   BLESecurity::setEncryptionLevel(ESP_BLE_SEC_ENCRYPT);
 #endif
