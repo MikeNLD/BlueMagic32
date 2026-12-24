@@ -1,6 +1,7 @@
 #include "BlueMagicCameraConnection.h"
 
 #include <nvs.h>
+#include <utility>
 #include <vector>
 
 #if defined(CONFIG_NIMBLE_ENABLED)
@@ -441,17 +442,17 @@ int BlueMagicCameraConnection::connectedIndex() {
 }
 
 void BlueMagicCameraConnection::setPinCodeCallback(PinCodeCallback callback) {
-  _pinCodeCallback = callback;
+  _pinCodeCallback = std::move(callback);
   _cameraPinCodeCallback = nullptr;
 }
 
 void BlueMagicCameraConnection::setPinCodeCallback(CameraPinCodeCallback callback) {
-  _cameraPinCodeCallback = callback;
+  _cameraPinCodeCallback = std::move(callback);
   _pinCodeCallback = nullptr;
 }
 
 void BlueMagicCameraConnection::setConnectingCallback(ConnectingCallback callback) {
-  _connectingCallback = callback;
+  _connectingCallback = std::move(callback);
 }
 
 bool BlueMagicCameraConnection::waitForAuthentication() {
@@ -469,12 +470,12 @@ bool BlueMagicCameraConnection::waitForAuthentication() {
 }
 
 void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultCallback callback) {
-  _connectResultCallback = callback;
+  _connectResultCallback = std::move(callback);
   _connectResultReasonCallback = nullptr;
 }
 
 void BlueMagicCameraConnection::setConnectResultCallback(ConnectResultReasonCallback callback) {
-  _connectResultReasonCallback = callback;
+  _connectResultReasonCallback = std::move(callback);
   _connectResultCallback = nullptr;
 }
 
