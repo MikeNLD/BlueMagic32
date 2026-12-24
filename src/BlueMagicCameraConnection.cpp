@@ -48,7 +48,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   blu->settingsNotify(true, pData, length);
   bool changed = false;
 
-  if (length < 10 || pData[0] != 255)
+  if (length < 9 || pData[0] != 255)
   {
     blu->setChanged(changed);
     return;
@@ -63,7 +63,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // codec
-  if (pData[4] == 10 && pData[5] == 0)
+  if (length >= 10 && pData[4] == 10 && pData[5] == 0)
   {
     changed = true;
     int8_t codec = pData[8];
@@ -119,7 +119,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // zoom
-  if (pData[4] == 0 && pData[5] == 7)
+  if (length >= 10 && pData[4] == 0 && pData[5] == 7)
   {
     changed = true;
     int16_t zL = pData[8];
@@ -129,7 +129,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // focus (fixed-point 5.11: 0.0 is near, 1.0 is far)
-  if (pData[4] == 0 && pData[5] == 0 && pData[6] == 128)
+  if (length >= 10 && pData[4] == 0 && pData[5] == 0 && pData[6] == 128)
   {
     changed = true;
     int16_t focus = (int16_t)(pData[8] | (pData[9] << 8));
@@ -144,7 +144,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // aperture
-  if (pData[4] == 0 && pData[5] == 2)
+  if (length >= 10 && pData[4] == 0 && pData[5] == 2)
   {
     changed = true;
     uint16_t low = pData[8];
@@ -154,7 +154,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // iso
-  if (pData[4] == 1 && pData[5] == 14)
+  if (length >= 10 && pData[4] == 1 && pData[5] == 14)
   {
     changed = true;
     uint16_t low = pData[8];
@@ -164,7 +164,7 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // shutter
-  if (pData[4] == 1 && pData[5] == 11)
+  if (length >= 10 && pData[4] == 1 && pData[5] == 11)
   {
     changed = true;
     uint16_t low = pData[8];
