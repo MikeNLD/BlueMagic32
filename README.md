@@ -257,7 +257,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
 
   void disconnect();
 
-  void clearPairing();
+  bool clearPairing();
 
   uint8_t cameraCount();
   String cameraName(uint8_t index);

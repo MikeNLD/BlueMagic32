@@ -87,7 +87,7 @@ public:
 
   void disconnect();
 
-  void clearPairing();
+  bool clearPairing();
 
   uint8_t cameraCount();
   String cameraName(uint8_t index);

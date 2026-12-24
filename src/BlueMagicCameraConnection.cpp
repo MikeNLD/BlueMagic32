@@ -1140,8 +1140,13 @@ void BlueMagicCameraConnection::removeBond(uint8_t index)
 #endif
 }
 
-void BlueMagicCameraConnection::clearPairing()
+bool BlueMagicCameraConnection::clearPairing()
 {
+  if (!_init)
+  {
+    log_w("ignored, call begin() first");
+    return false;
+  }
   if (connected() != CAMERA_DISCONNECTED)
   {
     disconnect();
@@ -1167,4 +1172,5 @@ void BlueMagicCameraConnection::clearPairing()
   }
   _pendingIndex = -1;
   saveCameras();
+  return true;
 }
