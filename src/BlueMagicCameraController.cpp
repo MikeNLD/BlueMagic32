@@ -296,10 +296,11 @@ void BlueMagicCameraController::iso(int32_t iso)
   if (iso < 0)
     return;
 
-  uint8_t xlow = iso & 0xff;
-  uint8_t xhigh = (iso >> 8);
-
-  uint8_t data[12] = {255, 8, 0, 0, 1, 14, 3, 0, xlow, xhigh, 0, 0};
+  uint8_t data[12] = {255, 8, 0, 0, 1, 14, 3, 0};
+  for (uint8_t i = 0; i < 4; i++)
+  {
+    data[8 + i] = (iso >> (8 * i)) & 0xff;
+  }
 
   write(data, 12);
 }

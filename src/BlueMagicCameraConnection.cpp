@@ -153,12 +153,10 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   }
 
   // iso
-  if (length >= 10 && pData[4] == 1 && pData[5] == 14)
+  if (length >= 12 && pData[4] == 1 && pData[5] == 14)
   {
     changed = true;
-    uint16_t low = pData[8];
-    uint16_t high = pData[9] << 8;
-    int32_t iso = low + high;
+    uint32_t iso = pData[8] | (pData[9] << 8) | (pData[10] << 16) | (static_cast<uint32_t>(pData[11]) << 24);
     blu->setIso(iso);
   }
 
