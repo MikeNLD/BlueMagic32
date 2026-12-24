@@ -142,7 +142,7 @@ bool BlueMagicCameraController::getOis() const {
 }
 
 void BlueMagicCameraController::codec(CODEC_TYPE c, CODEC_QUALITY q) {
-  uint8_t data[12] = { 255, 5, 0, 0, 10, 0, 1, 0, 0, 0, 0, 0 };
+  uint8_t data[12] = { 255, 6, 0, 0, 10, 0, 1, 0, 0, 0, 0, 0 };
   data[8] = c;
   data[9] = q;
   write(data, 12);
