@@ -1,9 +1,9 @@
 #include "BlueMagicState.h"
 
-BlueMagicState *BlueMagicState::instance = 0;
+BlueMagicState *BlueMagicState::instance = nullptr;
 
 BlueMagicState *BlueMagicState::getInstance() {
-  if (instance == 0) {
+  if (instance == nullptr) {
     instance = new BlueMagicState();
   }
 
