@@ -171,8 +171,8 @@ void BlueMagicCameraController::focus(float value) {
 }
 
 void BlueMagicCameraController::instantAutoFocus() {
-  uint8_t data[12] = { 255, 4, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0 };
-  write(data, 12);
+  uint8_t data[8] = { 255, 4, 0, 0, 0, 1, 0, 0 };
+  write(data, 8);
 }
 
 float BlueMagicCameraController::getFocus() const {
@@ -213,8 +213,8 @@ void BlueMagicCameraController::aperture(float value) {
 }
 
 void BlueMagicCameraController::autoAperture() {
-  uint8_t data[12] = { 255, 4, 0, 0, 0, 5, 1, 0, 0, 0, 0, 0 };
-  write(data, 12);
+  uint8_t data[8] = { 255, 4, 0, 0, 0, 5, 0, 0 };
+  write(data, 8);
 }
 
 void BlueMagicCameraController::autoExposureMode(int value) {
@@ -297,8 +297,8 @@ void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint)
 }
 
 void BlueMagicCameraController::autoWhiteBalance() {
-  uint8_t data[12] = { 255, 4, 0, 0, 1, 3, 1, 0, 0, 0, 0, 0 };
-  write(data, 12);
+  uint8_t data[8] = { 255, 4, 0, 0, 1, 3, 0, 0 };
+  write(data, 8);
 }
 
 int16_t BlueMagicCameraController::getWhiteBalance() const {
