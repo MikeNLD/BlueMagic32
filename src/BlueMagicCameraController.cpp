@@ -126,8 +126,9 @@ bool BlueMagicCameraController::isPlaying() {
 }
 
 void BlueMagicCameraController::preview(bool preview) {
-  if (!preview)
+  if (!preview) {
     return;
+  }
 
   uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
   write(data, 12);
@@ -171,8 +172,9 @@ int8_t BlueMagicCameraController::getCodecQuality() {
 }
 
 void BlueMagicCameraController::focus(float focus) {
-  if (focus < 0 || focus > 1)
+  if (focus < 0 || focus > 1) {
     return;
+  }
 
   uint16_t val = mapFloat(focus);
 
@@ -193,8 +195,9 @@ float BlueMagicCameraController::getFocus() {
 }
 
 void BlueMagicCameraController::zoom(float zoom) {
-  if (zoom < 0 || zoom > 1)
+  if (zoom < 0 || zoom > 1) {
     return;
+  }
 
   uint16_t val = mapFloat(zoom);
 
@@ -210,8 +213,9 @@ float BlueMagicCameraController::getZoom() {
 }
 
 void BlueMagicCameraController::aperture(float value) {
-  if (value < 0 || value > 1)
+  if (value < 0 || value > 1) {
     return;
+  }
 
   uint16_t val = mapFloat(value);
 
@@ -229,8 +233,9 @@ void BlueMagicCameraController::autoAperture() {
 }
 
 void BlueMagicCameraController::autoExposureMode(int value) {
-  if (value < 0 || value > 4)
+  if (value < 0 || value > 4) {
     return;
+  }
 
   uint8_t data[12] = { 255, 5, 0, 0, 1, 10, 1, 0, (uint8_t)value, 0, 0, 0 };
   write(data, 12);
@@ -242,8 +247,9 @@ float BlueMagicCameraController::getAperture() {
 
 void BlueMagicCameraController::iso(int32_t iso) {
 
-  if (iso < 0)
+  if (iso < 0) {
     return;
+  }
 
   uint8_t data[12] = { 255, 8, 0, 0, 1, 14, 3, 0 };
   for (uint8_t i = 0; i < 4; i++) {
@@ -258,8 +264,9 @@ int32_t BlueMagicCameraController::getIso() {
 }
 
 void BlueMagicCameraController::shutterAngle(float shutter) {
-  if (shutter < 1 || shutter > 360)
+  if (shutter < 1 || shutter > 360) {
     return;
+  }
 
   shutter = shutter * 100;
 
@@ -271,8 +278,9 @@ void BlueMagicCameraController::shutterAngle(float shutter) {
 }
 
 void BlueMagicCameraController::shutterSpeed(int32_t shutter) {
-  if (shutter < 24 || shutter > 2000)
+  if (shutter < 24 || shutter > 2000) {
     return;
+  }
 
   uint8_t l = shutter & 0xff;
   uint8_t h = (shutter >> 8);
@@ -286,10 +294,12 @@ float BlueMagicCameraController::getShutter() {
 }
 
 void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint) {
-  if (whiteBalance < 2500 || whiteBalance > 10000)
+  if (whiteBalance < 2500 || whiteBalance > 10000) {
     return;
-  if (tint < -50 || tint > 50)
+  }
+  if (tint < -50 || tint > 50) {
     return;
+  }
 
   uint8_t wbL = whiteBalance & 0xff;
   uint8_t wbH = (static_cast<uint16_t>(whiteBalance) >> 8) & 0xff;
