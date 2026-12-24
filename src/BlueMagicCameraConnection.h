@@ -117,8 +117,8 @@ private:
 
   struct FoundCamera {
     BLEAddress address;
-    char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1];
-    int rssi;
+    char name[BLUEMAGIC_CAMERA_NAME_LENGTH + 1] = {};
+    int rssi = 0;
   };
 
   String _name;
@@ -151,7 +151,7 @@ private:
 
   BLERemoteCharacteristic *_outgoingCameraControl = nullptr;
 
-  FoundCamera _foundCameras[BLUEMAGIC_MAX_FOUND_CAMERAS] = {};
+  FoundCamera _foundCameras[BLUEMAGIC_MAX_FOUND_CAMERAS];
   volatile uint8_t _foundCount = 0;
   bool _stopAtFirstCamera = false;
 
