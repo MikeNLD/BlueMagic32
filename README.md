@@ -6,7 +6,7 @@ Arduino ESP32 Library for connecting to Blackmagic Cameras using Bluetooth Low E
 
 Control/Read camera parameters like Recording, Focus, Aperture, Shutter Angle, White balance, etc...
 
-#### Tested With BlackMagic Pocket Cinema Camera 4K
+#### Tested With Blackmagic Pocket Cinema Camera 4K, Pocket Cinema Camera 6K and PYXIS 6K
 
 # Background
 
@@ -169,6 +169,8 @@ BMDConnection.setFallbackToOtherCameras(true);
 ```
 
 With the fallback enabled, `connect()` first scans for 3 seconds. A camera that is not in range is skipped, so a switched-off camera does not cost a full connection timeout; if no stored camera is found, the most recently used one is tried anyway.
+
+`setConnectTimeout(ms)` limits how long connecting may take, 10 seconds by default. Only the original ESP32 (Bluedroid) honours it: on ESP32-S3, C3, C5, C6 and H2 (NimBLE) arduino-esp32 always waits 30 seconds for a camera that does not answer.
 
 #### Multiple Cameras
 
