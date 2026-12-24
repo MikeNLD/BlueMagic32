@@ -65,6 +65,8 @@ public:
   ~BlueMagicCameraConnection();
   BlueMagicCameraConnection(const BlueMagicCameraConnection &) = delete;
   BlueMagicCameraConnection &operator=(const BlueMagicCameraConnection &) = delete;
+  BlueMagicCameraConnection(BlueMagicCameraConnection &&) = delete;
+  BlueMagicCameraConnection &operator=(BlueMagicCameraConnection &&) = delete;
 
   void begin();
   void begin(const String &name);

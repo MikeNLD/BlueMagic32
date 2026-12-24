@@ -33,6 +33,10 @@ enum CODEC_QUALITY {
 class BlueMagicCameraController {
 public:
   ~BlueMagicCameraController() = default;
+  BlueMagicCameraController(const BlueMagicCameraController &) = delete;
+  BlueMagicCameraController &operator=(const BlueMagicCameraController &) = delete;
+  BlueMagicCameraController(BlueMagicCameraController &&) = delete;
+  BlueMagicCameraController &operator=(BlueMagicCameraController &&) = delete;
 
   bool changed();
 
