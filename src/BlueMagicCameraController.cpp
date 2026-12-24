@@ -128,11 +128,11 @@ bool BlueMagicCameraController::isPreviewing() const {
 }
 
 void BlueMagicCameraController::ois(bool enabled) {
-  uint8_t data[10] = { 255, 6, 0, 0, 0, 6, 0, 0, 0 };
+  uint8_t data[12] = { 255, 5, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0 };
   if (enabled) {
     data[8] = 1;
   }
-  if (write(data, 10)) {
+  if (write(data, 12)) {
     _state->setOis(enabled);
   }
 }
