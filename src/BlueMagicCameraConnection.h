@@ -180,6 +180,7 @@ private:
 
   void setState(CONNECTION_STATE state);
 
+  void openPreferences();
   void loadCameras();
   void saveCameras();
   void migrateLegacyPairing();

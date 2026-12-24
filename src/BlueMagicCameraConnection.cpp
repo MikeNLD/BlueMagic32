@@ -1,5 +1,6 @@
 #include "BlueMagicCameraConnection.h"
 
+#include <nvs.h>
 #include <vector>
 
 #if defined(CONFIG_NIMBLE_ENABLED)
@@ -757,11 +758,16 @@ void BlueMagicCameraConnection::setState(CONNECTION_STATE state)
   _connected = state;
 }
 
+void BlueMagicCameraConnection::openPreferences()
+{
+  _pref->begin(_name.substring(0, NVS_NS_NAME_MAX_SIZE - 1).c_str(), false);
+}
+
 void BlueMagicCameraConnection::loadCameras()
 {
   _cameraCount = 0;
   _useCounter = 0;
-  _pref->begin(_name.c_str(), false);
+  openPreferences();
   uint8_t count = _pref->getUChar("camcount", 0);
   if (_pref->getUChar("camversion", 0) == 1 && count <= BLUEMAGIC_MAX_CAMERAS &&
       _pref->getBytesLength("cameras") == count * sizeof(BlueMagicCameraRecord))
@@ -775,7 +781,7 @@ void BlueMagicCameraConnection::loadCameras()
 
 void BlueMagicCameraConnection::saveCameras()
 {
-  _pref->begin(_name.c_str(), false);
+  openPreferences();
   _pref->putUChar("camversion", 1);
   _pref->putUChar("camcount", _cameraCount);
   _pref->putULong("camuse", _useCounter);
@@ -792,7 +798,7 @@ void BlueMagicCameraConnection::saveCameras()
 
 void BlueMagicCameraConnection::migrateLegacyPairing()
 {
-  _pref->begin(_name.c_str(), false);
+  openPreferences();
   bool hasLegacy = _pref->isKey("cameraAddress") || _pref->isKey("authenticated");
   String address = _pref->getString("cameraAddress", "");
   bool authenticated = _pref->getBool("authenticated", false);
