@@ -263,7 +263,7 @@ void BlueMagicCameraController::shutterAngle(float value) {
 }
 
 void BlueMagicCameraController::shutterSpeed(int32_t value) {
-  if (value < 24 || value > 2000) {
+  if (value < 24 || value > 5000) {
     return;
   }
 
