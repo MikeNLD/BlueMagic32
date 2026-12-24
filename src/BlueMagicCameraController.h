@@ -23,6 +23,8 @@ enum CODEC_QUALITY {
   PRORES_444 = 4,
   PRORES_444XQ = 5,
   BRAW_Q0 = 0,
+  BRAW_Q1 = 7,
+  BRAW_Q3 = 8,
   BRAW_Q5 = 1,
   BRAW_31 = 2,
   BRAW_51 = 3,
