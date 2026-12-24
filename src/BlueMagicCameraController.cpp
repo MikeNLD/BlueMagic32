@@ -166,8 +166,8 @@ void BlueMagicCameraController::focus(float value) {
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
 
-  uint8_t data[10] = { 255, 6, 0, 0, 0, 0, 128, 0, xlow, xhigh };
-  write(data, 10);
+  uint8_t data[12] = { 255, 6, 0, 0, 0, 0, 128, 0, xlow, xhigh, 0, 0 };
+  write(data, 12);
 }
 
 void BlueMagicCameraController::instantAutoFocus() {
@@ -189,8 +189,8 @@ void BlueMagicCameraController::zoom(float value) {
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
 
-  uint8_t data[10] = { 255, 6, 0, 0, 0, 8, 128, 0, xlow, xhigh };
-  write(data, 10);
+  uint8_t data[12] = { 255, 6, 0, 0, 0, 8, 128, 0, xlow, xhigh, 0, 0 };
+  write(data, 12);
 }
 
 float BlueMagicCameraController::getZoom() const {
@@ -207,9 +207,9 @@ void BlueMagicCameraController::aperture(float value) {
   uint8_t xlow = val & 0xff;
   uint8_t xhigh = (val >> 8);
 
-  uint8_t data[10] = { 255, 6, 0, 0, 0, 3, 128, 0, xlow, xhigh };
+  uint8_t data[12] = { 255, 6, 0, 0, 0, 3, 128, 0, xlow, xhigh, 0, 0 };
 
-  write(data, 10);
+  write(data, 12);
 }
 
 void BlueMagicCameraController::autoAperture() {
@@ -314,12 +314,12 @@ bool BlueMagicCameraController::videoMode(int16_t frameRate, int16_t sensorFrame
     return false;
   }
   const int16_t values[5] = { frameRate, sensorFrameRate, width, height, flags };
-  uint8_t data[18] = { 255, 14, 0, 0, 1, 9, 2, 0 };
+  uint8_t data[20] = { 255, 14, 0, 0, 1, 9, 2, 0 };
   for (uint8_t i = 0; i < 5; i++) {
     data[8 + i * 2] = values[i] & 0xff;
     data[9 + i * 2] = (static_cast<uint16_t>(values[i]) >> 8) & 0xff;
   }
-  return write(data, 18);
+  return write(data, 20);
 }
 
 void BlueMagicCameraController::frameRate(int16_t frameRate) {
