@@ -330,8 +330,7 @@ bool BlueMagicCameraConnection::scan(bool active, int duration)
   {
     return false;
   }
-  runScan(active, duration, true);
-  return true;
+  return runScan(active, duration, true);
 }
 
 int BlueMagicCameraConnection::scanForCameras(uint32_t seconds)
@@ -340,9 +339,14 @@ int BlueMagicCameraConnection::scanForCameras(uint32_t seconds)
   return _foundCount;
 }
 
-void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stopAtFirst)
+bool BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stopAtFirst)
 {
   _foundCount = 0;
+  if (!_init)
+  {
+    log_w("ignored, call begin() first");
+    return false;
+  }
   _stopAtFirstCamera = stopAtFirst;
   BLEScan *bleScan = BLEDevice::getScan();
   bleScan->clearResults();
@@ -377,6 +381,7 @@ void BlueMagicCameraConnection::runScan(bool active, uint32_t seconds, bool stop
   {
     saveCameras();
   }
+  return true;
 }
 
 void BlueMagicCameraConnection::onAdvertisedDevice(BLEAdvertisedDevice &advertisedDevice)

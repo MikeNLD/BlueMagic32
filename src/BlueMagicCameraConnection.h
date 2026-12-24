@@ -196,7 +196,7 @@ private:
   void announceResult(const String &name, const String &address);
   void onAuthenticationResult(bool success, int reason, bool keyMissing);
   bool waitForAuthentication();
-  void runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);
+  bool runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);
   void onAdvertisedDevice(BLEAdvertisedDevice &advertisedDevice);
   static void updateFoundCamera(FoundCamera &camera, BLEAdvertisedDevice &advertisedDevice);
   uint32_t requestPinCode();
