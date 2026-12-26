@@ -108,6 +108,9 @@ if (BMDConnection.available()) {
     // Sets absolute focus, 0.0 near -> 1.0 far
     BMDControl->focus(0.5);
 
+    // Moves the focus 0.1 farther from where it is now, also after autofocus
+    BMDControl->offsetFocus(0.1);
+
     // Sets white balance to 5600k and tint to 0
     BMDControl->whiteBalance(5600, 0);
 
@@ -309,6 +312,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   int8_t getCodecQuality() const;
 
   void focus(float value);
+  void offsetFocus(float offset);
   float getFocus() const;
   void instantAutoFocus();
 

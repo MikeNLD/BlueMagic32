@@ -37,6 +37,7 @@ connectedIndex	KEYWORD2
 custom	KEYWORD2
 disconnect	KEYWORD2
 focus	KEYWORD2
+offsetFocus	KEYWORD2
 forgetCamera	KEYWORD2
 foundCameraAddress	KEYWORD2
 foundCameraCount	KEYWORD2

@@ -170,6 +170,21 @@ void BlueMagicCameraController::focus(float value) {
   write(data, 12);
 }
 
+void BlueMagicCameraController::offsetFocus(float offset) {
+  if (offset < -1 || offset > 1) {
+    return;
+  }
+
+  int16_t val = lroundf(offset * 2048);
+
+  uint8_t xlow = val & 0xff;
+  uint8_t xhigh = (static_cast<uint16_t>(val) >> 8) & 0xff;
+
+  // operation type 1: add the value to the current one
+  uint8_t data[12] = { 255, 6, 0, 0, 0, 0, 128, 1, xlow, xhigh, 0, 0 };
+  write(data, 12);
+}
+
 void BlueMagicCameraController::instantAutoFocus() {
   uint8_t data[8] = { 255, 4, 0, 0, 0, 1, 0, 0 };
   write(data, 8);

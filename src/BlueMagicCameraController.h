@@ -76,6 +76,7 @@ public:
   int8_t getCodecQuality() const;
 
   void focus(float value);
+  void offsetFocus(float offset);
   float getFocus() const;
   void instantAutoFocus();
 
