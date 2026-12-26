@@ -60,8 +60,8 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
     return;
   }
 
-  // recording
-  if (length == 13 && pData[1] == 9 && pData[4] == 10 && pData[5] == 1) {
+  // transport mode, followed by the speed, flags and one byte per storage slot
+  if (pData[4] == 10 && pData[5] == 1) {
     changed = true;
     int8_t transportMode = pData[8];
     blu->setTransportMode(transportMode);
