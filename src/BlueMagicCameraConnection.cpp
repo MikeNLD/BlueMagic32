@@ -145,9 +145,9 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   // aperture
   if (length >= 10 && pData[4] == 0 && pData[5] == 2) {
     changed = true;
-    uint16_t low = pData[8];
-    uint16_t high = pData[9] << 8;
-    float aperture = sqrt(pow(2, (float(low + high) / 2048.0)));
+    // negative for lenses wider than f/1.0
+    int16_t value = pData[8] | (pData[9] << 8);
+    float aperture = sqrtf(powf(2, value / 2048.0f));
     blu->setAperture(aperture);
   }
 
