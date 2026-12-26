@@ -106,6 +106,7 @@ public:
   void setConnectingCallback(ConnectingCallback callback);
   void setConnectResultCallback(ConnectResultCallback callback);
   void setConnectResultCallback(ConnectResultReasonCallback callback);
+  static void setMessageCallback(MessageCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
   void setFallbackToOtherCameras(bool enabled);

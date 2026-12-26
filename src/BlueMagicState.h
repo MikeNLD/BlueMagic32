@@ -2,9 +2,20 @@
 
 #define BlueMagicState_h
 #include "Arduino.h"
+#include <functional>
 
 #define BLUEMAGIC_MAX_DATA_LENGTH 64
 #define BLUEMAGIC_LENS_DISTANCE_LENGTH 50
+
+enum class BlueMagicMessage : uint8_t {
+  SETTINGS,
+  TIMECODE,
+  STATUS,
+  COMMAND,
+  COMMAND_FAILED
+};
+
+using MessageCallback = std::function<void(BlueMagicMessage type, const uint8_t *data, size_t length)>;
 
 class BlueMagicState {
 private:
@@ -51,6 +62,8 @@ private:
   volatile bool _timecodeChanged = false;
   volatile bool _statusChanged = false;
 
+  MessageCallback _messageCallback = nullptr;
+
   mutable portMUX_TYPE _mux = portMUX_INITIALIZER_UNLOCKED;
 
   void storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, const uint8_t *data, size_t length);
@@ -60,6 +73,9 @@ public:
   static BlueMagicState *getInstance();
 
   void reset();
+
+  void setMessageCallback(MessageCallback callback);
+  void announceMessage(BlueMagicMessage type, const uint8_t *data, size_t length) const;
 
   void setChanged(bool changed);
   bool changed();

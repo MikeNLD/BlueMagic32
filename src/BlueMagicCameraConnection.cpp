@@ -17,6 +17,7 @@ static BLEUUID DeviceName("FFAC0C52-C9FB-41A0-B063-CC76282EB89C");
 static BLEUUID BmdCameraService("291D567A-6D75-11E6-8B77-86F30CA893D3");
 
 static void cameraStatusNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uint8_t *pData, size_t length, bool isNotify) {
+  BlueMagicState::getInstance()->announceMessage(BlueMagicMessage::STATUS, pData, length);
   if (length < 1) {
     return;
   }
@@ -26,6 +27,7 @@ static void cameraStatusNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic
 }
 
 static void timeCodeNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uint8_t *pData, size_t length, bool isNotify) {
+  BlueMagicState::getInstance()->announceMessage(BlueMagicMessage::TIMECODE, pData, length);
   if (length < 12) {
     return;
   }
@@ -41,6 +43,7 @@ static void timeCodeNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, ui
 }
 
 static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uint8_t *pData, size_t length, bool isNotify) {
+  BlueMagicState::getInstance()->announceMessage(BlueMagicMessage::SETTINGS, pData, length);
   BlueMagicState *blu = BlueMagicState::getInstance();
   blu->settingsNotify(true, pData, length);
   bool changed = false;
@@ -527,6 +530,10 @@ void BlueMagicCameraConnection::announceConnecting(const String &name, const Str
   if (_connectingCallback) {
     _connectingCallback(name, address);
   }
+}
+
+void BlueMagicCameraConnection::setMessageCallback(MessageCallback callback) {
+  BlueMagicState::getInstance()->setMessageCallback(std::move(callback));
 }
 
 void BlueMagicCameraConnection::setConnectTimeout(uint32_t milliseconds) {

@@ -10,6 +10,7 @@ BlueMagic32	KEYWORD1
 BlueMagicCameraConnection	KEYWORD1
 BlueMagicCameraController	KEYWORD1
 BlueMagicConnectResult	KEYWORD1
+BlueMagicMessage	KEYWORD1
 BMDConnection	KEYWORD1
 BMDControl	KEYWORD1
 CODEC_TYPE	KEYWORD1
@@ -82,6 +83,7 @@ scanForCameras	KEYWORD2
 sensorFrameRate	KEYWORD2
 setCamera	KEYWORD2
 setConnectResultCallback	KEYWORD2
+setMessageCallback	KEYWORD2
 setConnectTimeout	KEYWORD2
 setConnectingCallback	KEYWORD2
 setFallbackToOtherCameras	KEYWORD2

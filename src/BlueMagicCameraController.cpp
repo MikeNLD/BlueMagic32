@@ -68,7 +68,12 @@ bool BlueMagicCameraController::send(uint8_t *data, size_t len, bool fast) {
   }
   // A fast command does not wait for the answer of the camera, if the camera allows that
   bool response = !fast || !characteristic->canWriteNoResponse();
-  return characteristic->writeValue(data, len, response);
+  _state->announceMessage(BlueMagicMessage::COMMAND, data, len);
+  if (!characteristic->writeValue(data, len, response)) {
+    _state->announceMessage(BlueMagicMessage::COMMAND_FAILED, data, len);
+    return false;
+  }
+  return true;
 }
 
 void BlueMagicCameraController::custom(uint8_t *data, size_t len) {

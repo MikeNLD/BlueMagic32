@@ -1,5 +1,7 @@
 #include "BlueMagicState.h"
 
+#include <utility>
+
 BlueMagicState *BlueMagicState::instance = nullptr;
 
 BlueMagicState *BlueMagicState::getInstance() {
@@ -40,6 +42,16 @@ void BlueMagicState::reset() {
   _timecodeChanged = false;
   _statusChanged = false;
   portEXIT_CRITICAL(&_mux);
+}
+
+void BlueMagicState::setMessageCallback(MessageCallback callback) {
+  _messageCallback = std::move(callback);
+}
+
+void BlueMagicState::announceMessage(BlueMagicMessage type, const uint8_t *data, size_t length) const {
+  if (_messageCallback) {
+    _messageCallback(type, data, length);
+  }
 }
 
 void BlueMagicState::storeData(uint8_t *target, size_t *targetLength, volatile bool *changedFlag, bool changed, const uint8_t *data, size_t length) {

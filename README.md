@@ -166,6 +166,14 @@ BMDControl->custom(data, 12);
 
 The first byte of a command is the destination camera number; 255 addresses all cameras. The built-in commands use 255 unless you set another number with `BMDControl->setCamera(n)`. Data sent with **custom()** is sent unchanged.
 
+To see every message, also those the library does not use, set a callback before `connect()`. It receives the messages of the camera (`SETTINGS`, `TIMECODE`, `STATUS`) and the commands that are sent (`COMMAND`, `COMMAND_FAILED`):
+
+```
+BMDConnection.setMessageCallback([](BlueMagicMessage type, const uint8_t *data, size_t length) {
+    // called from the Bluetooth task: store the data and return quickly
+});
+```
+
 #### Connection Management
 
 `connect()` pairs the first camera it finds the first time and afterwards reconnects to the most recently used camera. To also try the other stored cameras in range when that camera is not reachable, enable the fallback:
@@ -286,6 +294,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void setConnectingCallback(ConnectingCallback callback);
   void setConnectResultCallback(ConnectResultCallback callback);
   void setConnectResultCallback(ConnectResultReasonCallback callback);
+  static void setMessageCallback(MessageCallback callback);
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
   void setFallbackToOtherCameras(bool enabled);
