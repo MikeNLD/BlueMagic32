@@ -13,6 +13,7 @@ BlueMagicState *BlueMagicState::getInstance() {
 void BlueMagicState::reset() {
   portENTER_CRITICAL(&_mux);
   memcpy(_timecode, "00:00:00:00", sizeof(_timecode));
+  _lensDistance[0] = '\0';
   _timecodeRaw = 0;
   _transportMode = 0;
   _status = 0;
@@ -172,6 +173,24 @@ void BlueMagicState::setFocus(float focus) {
 
 float BlueMagicState::getFocus() const {
   return _focus;
+}
+
+void BlueMagicState::setLensDistance(const uint8_t *text, size_t length) {
+  if (length > BLUEMAGIC_LENS_DISTANCE_LENGTH) {
+    length = BLUEMAGIC_LENS_DISTANCE_LENGTH;
+  }
+  portENTER_CRITICAL(&_mux);
+  memcpy(_lensDistance, text, length);
+  _lensDistance[length] = '\0';
+  portEXIT_CRITICAL(&_mux);
+}
+
+String BlueMagicState::getLensDistance() const {
+  char text[sizeof(_lensDistance)];
+  portENTER_CRITICAL(&_mux);
+  memcpy(text, _lensDistance, sizeof(text));
+  portEXIT_CRITICAL(&_mux);
+  return String(text);
 }
 
 void BlueMagicState::setOis(bool enabled) {

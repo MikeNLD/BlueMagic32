@@ -4,12 +4,14 @@
 #include "Arduino.h"
 
 #define BLUEMAGIC_MAX_DATA_LENGTH 64
+#define BLUEMAGIC_LENS_DISTANCE_LENGTH 50
 
 class BlueMagicState {
 private:
   static BlueMagicState *instance;
   BlueMagicState() = default;
   char _timecode[12] = "00:00:00:00";
+  char _lensDistance[BLUEMAGIC_LENS_DISTANCE_LENGTH + 1] = "";
   volatile uint32_t _timecodeRaw = 0;
 
   // bool _recording = false;
@@ -92,6 +94,9 @@ public:
 
   void setFocus(float focus);
   float getFocus() const;
+
+  void setLensDistance(const uint8_t *text, size_t length);
+  String getLensDistance() const;
 
   void setOis(bool enabled);
   bool getOis() const;

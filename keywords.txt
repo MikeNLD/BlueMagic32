@@ -51,6 +51,7 @@ getCameraStatus	KEYWORD2
 getCodecQuality	KEYWORD2
 getCodecType	KEYWORD2
 getFocus	KEYWORD2
+getLensDistance	KEYWORD2
 getFormatFlags	KEYWORD2
 getFrameHeight	KEYWORD2
 getFrameRate	KEYWORD2

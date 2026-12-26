@@ -133,6 +133,9 @@ if(BMDControl->changed()){
     // Get the current frame rate setting
     int frameRate = BMDControl->getFrameRate();
 
+    // Get the focus distance of the lens as text, for example "1848mm". Not every lens reports it.
+    String distance = BMDControl->getLensDistance();
+
     // Get the current iso setting
     int iso = BMDControl->getIso();
 
@@ -314,6 +317,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void focus(float value);
   void offsetFocus(float offset);
   float getFocus() const;
+  String getLensDistance() const;
   void instantAutoFocus();
 
   void ois(bool enabled);

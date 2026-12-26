@@ -78,6 +78,7 @@ public:
   void focus(float value);
   void offsetFocus(float offset);
   float getFocus() const;
+  String getLensDistance() const;
   void instantAutoFocus();
 
   void ois(bool enabled);

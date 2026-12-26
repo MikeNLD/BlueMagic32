@@ -194,6 +194,10 @@ float BlueMagicCameraController::getFocus() const {
   return _state->getFocus();
 }
 
+String BlueMagicCameraController::getLensDistance() const {
+  return _state->getLensDistance();
+}
+
 void BlueMagicCameraController::zoom(float value) {
   if (value < 0 || value > 1) {
     return;

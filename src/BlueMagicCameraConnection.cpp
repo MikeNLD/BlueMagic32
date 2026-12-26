@@ -45,7 +45,18 @@ static void controlNotify(BLERemoteCharacteristic *pBLERemoteCharacteristic, uin
   blu->settingsNotify(true, pData, length);
   bool changed = false;
 
-  if (length < 9 || pData[0] != 255) {
+  if (length < 8 || pData[0] != 255) {
+    return;
+  }
+
+  // lens distance (text, empty when the lens does not report it)
+  if (pData[4] == 12 && pData[5] == 12 && pData[6] == 5) {
+    blu->setLensDistance(&pData[8], length - 8);
+    blu->setChanged(true);
+    return;
+  }
+
+  if (length < 9) {
     return;
   }
 
