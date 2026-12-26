@@ -109,6 +109,7 @@ public:
   void setConnectTimeout(uint32_t milliseconds);
   void setMaxAuthFailures(uint8_t failures);
   void setFallbackToOtherCameras(bool enabled);
+  void setConnectionInterval(uint16_t milliseconds);
 
 private:
   friend class BlueMagicClientCallbacks;
@@ -138,6 +139,7 @@ private:
   uint32_t _connectTimeout = 10000;
   uint8_t _maxAuthFailures = 3;
   bool _fallbackToOtherCameras = false;
+  uint16_t _connectionInterval = 0;
   BlueMagicConnectResult _lastConnectResult = BlueMagicConnectResult::NO_CAMERA;
   volatile uint8_t _authFailures[BLUEMAGIC_MAX_CAMERAS] = { 0 };
   volatile int _pendingIndex = -1;
@@ -193,6 +195,7 @@ private:
   void announceResult(const String &name, const String &address);
   void onAuthenticationResult(bool success, int reason, bool keyMissing);
   bool waitForAuthentication();
+  void applyConnectionInterval();
   bool runScan(bool active, uint32_t seconds, bool stopAtFirstCamera);
   void onAdvertisedDevice(BLEAdvertisedDevice &advertisedDevice);
   static void updateFoundCamera(FoundCamera &camera, BLEAdvertisedDevice &advertisedDevice);

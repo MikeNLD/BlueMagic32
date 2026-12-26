@@ -85,6 +85,7 @@ setConnectResultCallback	KEYWORD2
 setConnectTimeout	KEYWORD2
 setConnectingCallback	KEYWORD2
 setFallbackToOtherCameras	KEYWORD2
+setConnectionInterval	KEYWORD2
 setMaxAuthFailures	KEYWORD2
 setPinCodeCallback	KEYWORD2
 settingsChanged	KEYWORD2

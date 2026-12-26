@@ -474,6 +474,7 @@ bool BlueMagicCameraConnection::waitForAuthentication() {
   bool linkUp = _client != nullptr && _client->isConnected();
   if (_authenticationState == AUTHENTICATION_SUCCEEDED && linkUp) {
     _lastConnectResult = BlueMagicConnectResult::CONNECTED;
+    applyConnectionInterval();
     return true;
   }
   _lastConnectResult = (_authenticationState == AUTHENTICATION_FAILED || linkUp) ? BlueMagicConnectResult::PAIRING_FAILED : BlueMagicConnectResult::DISCONNECTED;
@@ -538,6 +539,19 @@ void BlueMagicCameraConnection::setMaxAuthFailures(uint8_t failures) {
 
 void BlueMagicCameraConnection::setFallbackToOtherCameras(bool enabled) {
   _fallbackToOtherCameras = enabled;
+}
+
+void BlueMagicCameraConnection::setConnectionInterval(uint16_t milliseconds) {
+  _connectionInterval = milliseconds;
+}
+
+void BlueMagicCameraConnection::applyConnectionInterval() {
+  if (_connectionInterval == 0) {
+    return;
+  }
+  // units of 1.25 ms, and a supervision timeout of 4 seconds
+  uint16_t interval = max(6, _connectionInterval * 4 / 5);
+  _client->updateConnParams(interval, interval, 0, 400);
 }
 
 void BlueMagicCameraConnection::onAuthenticationResult(bool success, int reason, bool keyMissing) {
