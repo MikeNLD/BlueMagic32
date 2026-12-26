@@ -178,7 +178,7 @@ With the fallback enabled, `connect()` first scans for 3 seconds. A camera that 
 
 `setConnectTimeout(ms)` limits how long connecting may take, 10 seconds by default. Only the original ESP32 (Bluedroid) honours it: on ESP32-S3, C3, C5, C6 and H2 (NimBLE) arduino-esp32 always waits 30 seconds for a camera that does not answer.
 
-`setConnectionInterval(ms)` sets how often the ESP32 and the camera exchange messages. Every command waits for two exchanges, so a short interval such as 15 ms makes continuous adjustments smoother, at the cost of some power. Call it before `connect()`. By default the core chooses it, 30 to 50 ms with NimBLE.
+`setConnectionInterval(ms)` sets how often the ESP32 and the camera exchange messages. Most commands wait for two exchanges, so a short interval makes continuous adjustments smoother, at the cost of some power. The shortest interval is 7.5 ms; use 8 for that. Call it before `connect()`. By default the core chooses it, 30 to 50 ms with NimBLE.
 
 #### Multiple Cameras
 

@@ -56,17 +56,19 @@ void BlueMagicCameraController::setCamera(uint8_t index) {
   _cameraIndex = index;
 }
 
-bool BlueMagicCameraController::write(uint8_t *data, size_t len) {
+bool BlueMagicCameraController::write(uint8_t *data, size_t len, bool fast) {
   data[0] = _cameraIndex;
-  return send(data, len);
+  return send(data, len, fast);
 }
 
-bool BlueMagicCameraController::send(uint8_t *data, size_t len) {
+bool BlueMagicCameraController::send(uint8_t *data, size_t len, bool fast) {
   BLERemoteCharacteristic *characteristic = _cameraControl;
   if (characteristic == nullptr) {
     return false;
   }
-  return characteristic->writeValue(data, len, true);
+  // A fast command does not wait for the answer of the camera, if the camera allows that
+  bool response = !fast || !characteristic->canWriteNoResponse();
+  return characteristic->writeValue(data, len, response);
 }
 
 void BlueMagicCameraController::custom(uint8_t *data, size_t len) {
@@ -182,7 +184,7 @@ bool BlueMagicCameraController::offsetFocus(float offset) {
 
   // operation type 1: add the value to the current one
   uint8_t data[12] = { 255, 6, 0, 0, 0, 0, 128, 1, xlow, xhigh, 0, 0 };
-  return write(data, 12);
+  return write(data, 12, true);
 }
 
 void BlueMagicCameraController::instantAutoFocus() {
