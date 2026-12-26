@@ -76,7 +76,7 @@ public:
   int8_t getCodecQuality() const;
 
   void focus(float value);
-  void offsetFocus(float offset);
+  bool offsetFocus(float offset);
   float getFocus() const;
   String getLensDistance() const;
   void instantAutoFocus();
