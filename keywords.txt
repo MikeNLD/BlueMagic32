@@ -61,6 +61,7 @@ getIso	KEYWORD2
 getOis	KEYWORD2
 getSensorFrameRate	KEYWORD2
 getShutter	KEYWORD2
+getShutterSpeed	KEYWORD2
 getTint	KEYWORD2
 getTransportMode	KEYWORD2
 getWhiteBalance	KEYWORD2

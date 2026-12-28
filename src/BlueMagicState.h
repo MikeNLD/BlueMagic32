@@ -36,6 +36,7 @@ private:
 
   int32_t _iso = 0;
   int32_t _shutter = 0;
+  int32_t _shutterSpeed = 0;
 
   int8_t _codec = 0;
   int8_t _quality = 0;
@@ -125,6 +126,9 @@ public:
 
   void setShutter(int32_t shutter);
   float getShutter() const;
+
+  void setShutterSpeed(int32_t speed);
+  int32_t getShutterSpeed() const;
 
   void setCodec(int8_t codec);
   int8_t getCodec() const;

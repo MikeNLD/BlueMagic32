@@ -1,5 +1,8 @@
 #include "BlueMagicCameraController.h"
 
+// Flags of the recording format
+static constexpr int16_t FLAG_OFF_SPEED = 1 << 2;
+
 static double mapf(double val, double in_min, double in_max, double out_min, double out_max) {
   return (val - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 }
@@ -300,8 +303,28 @@ void BlueMagicCameraController::shutterSpeed(int32_t value) {
   write(data, 12);
 }
 
+// The camera reports the shutter as angle or as speed, depending on its settings. The other one follows from the
+// frame rate.
 float BlueMagicCameraController::getShutter() const {
+  int32_t speed = _state->getShutterSpeed();
+  if (speed > 0) {
+    return 360.0f * recordedFrameRate() / speed;
+  }
   return _state->getShutter() / 100;
+}
+
+float BlueMagicCameraController::getShutterSpeed() const {
+  int32_t speed = _state->getShutterSpeed();
+  if (speed > 0) {
+    return speed;
+  }
+  float angle = _state->getShutter() / 100;
+  return angle > 0 ? 360.0f * recordedFrameRate() / angle : 0;
+}
+
+int16_t BlueMagicCameraController::recordedFrameRate() const {
+  bool offSpeed = _state->getFormatFlags() & FLAG_OFF_SPEED;
+  return offSpeed ? _state->getSensorFrameRate() : _state->getFrameRate();
 }
 
 void BlueMagicCameraController::whiteBalance(int16_t whiteBalance, int16_t tint) {

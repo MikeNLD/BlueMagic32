@@ -25,6 +25,7 @@ void BlueMagicState::reset() {
   _zoom = 0;
   _iso = 0;
   _shutter = 0;
+  _shutterSpeed = 0;
   _codec = 0;
   _quality = 0;
   _frameRate = 0;
@@ -231,10 +232,19 @@ int32_t BlueMagicState::getIso() const {
 
 void BlueMagicState::setShutter(int32_t shutter) {
   _shutter = shutter;
+  _shutterSpeed = 0;
 }
 
 float BlueMagicState::getShutter() const {
   return _shutter;
+}
+
+void BlueMagicState::setShutterSpeed(int32_t speed) {
+  _shutterSpeed = speed;
+}
+
+int32_t BlueMagicState::getShutterSpeed() const {
+  return _shutterSpeed;
 }
 
 void BlueMagicState::setCodec(int8_t codec) {

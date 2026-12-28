@@ -156,6 +156,13 @@ void BlueMagicMessages::readSettings(const uint8_t *pData, size_t length) {
     blu->setShutter(shutter);
   }
 
+  // shutter speed, sent instead of the angle when the camera is set to show the speed
+  if (length >= 12 && pData[4] == 1 && pData[5] == 12) {
+    changed = true;
+    int32_t speed = pData[8] | (pData[9] << 8);
+    blu->setShutterSpeed(speed);
+  }
+
   if (changed) {
     blu->setChanged(true);
   }

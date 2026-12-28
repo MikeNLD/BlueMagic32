@@ -127,7 +127,7 @@ if(BMDControl->changed()){
     // Get recording state
     bool recording = BMDControl->isRecording();
 
-    // Get the current shutter setting ( as shutter angle )
+    // Get the current shutter setting ( as shutter angle ), getShutterSpeed() gives 50 for 1/50
     float shutter = BMDControl->getShutter();
 
     // Get the current frame rate setting
@@ -350,6 +350,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void shutterSpeed(int32_t value);
   void shutterAngle(float value);
   float getShutter() const;
+  float getShutterSpeed() const;
 
   void whiteBalance(int16_t whiteBalance, int16_t tint);
   void autoWhiteBalance();

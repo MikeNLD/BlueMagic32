@@ -99,6 +99,7 @@ public:
   void shutterSpeed(int32_t value);
   void shutterAngle(float value);
   float getShutter() const;
+  float getShutterSpeed() const;
 
   void whiteBalance(int16_t whiteBalance, int16_t tint);
   void autoWhiteBalance();
@@ -129,6 +130,7 @@ private:
   static uint32_t mapFloat(float value);
   bool write(uint8_t *data, size_t len, bool fast = false);
   bool send(uint8_t *data, size_t len, bool fast = false);
+  int16_t recordedFrameRate() const;
   bool videoMode(int16_t frameRate, int16_t sensorFrameRate, int16_t width, int16_t height, int16_t flags);
 };
 
