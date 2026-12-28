@@ -111,6 +111,9 @@ if (BMDConnection.available()) {
     // Moves the focus 0.1 farther from where it is now, also after autofocus
     BMDControl->offsetFocus(0.1);
 
+    // Sets the aperture, 0.0 is wide open -> 1.0 is the smallest opening
+    BMDControl->aperture(0.0);
+
     // Sets white balance to 5600k and tint to 0
     BMDControl->whiteBalance(5600, 0);
 
@@ -133,7 +136,8 @@ if(BMDControl->changed()){
     // Get the current frame rate setting
     int frameRate = BMDControl->getFrameRate();
 
-    // Get the focus distance of the lens as text, for example "1848mm". Not every lens reports it.
+    // Get the focus distance of the lens as text, for example "1848mm", "510mm to 540mm" or "Inf".
+    // Not every lens reports it.
     String distance = BMDControl->getLensDistance();
 
     // Get the current iso setting

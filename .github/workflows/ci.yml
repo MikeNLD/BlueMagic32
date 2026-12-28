@@ -29,7 +29,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cppcheck
       - name: clang-format
-        run: clang-format --dry-run --Werror src/*.h src/*.cpp examples/*/*.ino
+        run: clang-format --dry-run --Werror src/*.h src/*.cpp examples/*/*.ino extras/test/*.h extras/test/*.cpp
       - name: codespell
         run: codespell
       - name: cppcheck
@@ -52,6 +52,17 @@ jobs:
             fi
           done
           exit $status
+
+  messages:
+    name: Camera messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test with the messages of real cameras
+        working-directory: extras/test
+        run: |
+          g++ -std=c++17 -Wall -fsanitize=address,undefined -fno-sanitize-recover=all -I. -I../../src test_messages.cpp ../../src/BlueMagicMessages.cpp ../../src/BlueMagicState.cpp ../../src/BlueMagicCameraController.cpp -o test_messages
+          ./test_messages messages/*.txt
 
   build:
     name: Build ${{ matrix.board }}
