@@ -77,6 +77,7 @@ pair	KEYWORD2
 play	KEYWORD2
 preview	KEYWORD2
 record	KEYWORD2
+lastUsedCamera	KEYWORD2
 renameCamera	KEYWORD2
 resolution	KEYWORD2
 scan	KEYWORD2

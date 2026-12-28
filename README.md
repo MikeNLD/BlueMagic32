@@ -286,6 +286,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   uint8_t cameraCount() const;
   String cameraName(uint8_t index) const;
   String cameraAddress(uint8_t index) const;
+  int lastUsedCamera() const;
   bool renameCamera(uint8_t index, const String &name);
   void forgetCamera(uint8_t index);
 

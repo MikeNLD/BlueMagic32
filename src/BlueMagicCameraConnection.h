@@ -94,6 +94,7 @@ public:
   uint8_t cameraCount() const;
   String cameraName(uint8_t index) const;
   String cameraAddress(uint8_t index) const;
+  int lastUsedCamera() const;
   bool renameCamera(uint8_t index, const String &name);
   void forgetCamera(uint8_t index);
 
@@ -186,7 +187,6 @@ private:
   void migrateLegacyPairing();
   BLEAddress cameraBLEAddress(uint8_t index) const;
   int findCamera(BLEAddress address) const;
-  int lastUsedCamera() const;
   int addCamera(BLEAddress address, const String &name);
   void markUsed(uint8_t index);
   void removeBond(uint8_t index);
