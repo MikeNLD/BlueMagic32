@@ -2,6 +2,7 @@
 
 #include "BlueMagicMessages.h"
 
+#include <esp_timer.h>
 #include <nvs.h>
 #include <utility>
 #include <vector>
@@ -446,6 +447,33 @@ void BlueMagicCameraConnection::onCameraDisconnected() {
   }
 }
 
+#if defined(CONFIG_NIMBLE_ENABLED)
+static void cancelConnecting(void *) {
+  ble_gap_conn_cancel();
+}
+#endif
+
+bool BlueMagicCameraConnection::connectClient(BLEAddress address) {
+#if defined(CONFIG_NIMBLE_ENABLED)
+  // With NimBLE the core ignores the timeout and always waits 30 seconds, so cancel the attempt with a timer
+  esp_timer_handle_t timer = nullptr;
+  esp_timer_create_args_t settings = {};
+  settings.callback = cancelConnecting;
+  settings.name = "connect";
+  if (_connectTimeout > 0 && esp_timer_create(&settings, &timer) == ESP_OK) {
+    esp_timer_start_once(timer, _connectTimeout * 1000ULL);
+  }
+  bool success = _client->connect(address);
+  if (timer != nullptr) {
+    esp_timer_stop(timer);
+    esp_timer_delete(timer);
+  }
+  return success;
+#else
+  return _client->connect(address, 0xFF, _connectTimeout);
+#endif
+}
+
 bool BlueMagicCameraConnection::connectToServer(BLEAddress address) {
   if (_client != nullptr) {
     delete _client;
@@ -456,7 +484,7 @@ bool BlueMagicCameraConnection::connectToServer(BLEAddress address) {
   _client = BLEDevice::createClient();
   _client->setClientCallbacks(_clientCallbacks);
   setState(CAMERA_CONNECTING);
-  if (!_client->connect(address, 0xFF, _connectTimeout)) {
+  if (!connectClient(address)) {
     Serial.println("Failed to connect to camera");
     _lastConnectResult = BlueMagicConnectResult::UNREACHABLE;
     setState(CAMERA_DISCONNECTED);

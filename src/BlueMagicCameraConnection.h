@@ -168,6 +168,7 @@ private:
 
   BlueMagicCameraController *_cameraControl = nullptr;
 
+  bool connectClient(BLEAddress address);
   bool connectToServer(BLEAddress address);
   static BLERemoteCharacteristic *findCharacteristic(BLERemoteService *service, BLEUUID uuid);
   bool abortConnection(BlueMagicConnectResult result);
