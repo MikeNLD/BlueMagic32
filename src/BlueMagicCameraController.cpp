@@ -1,6 +1,7 @@
 #include "BlueMagicCameraController.h"
 
 // Flags of the recording format
+static constexpr int16_t FLAG_SENSOR_M_RATE = 1 << 1;
 static constexpr int16_t FLAG_OFF_SPEED = 1 << 2;
 
 static double mapf(double val, double in_min, double in_max, double out_min, double out_max) {
@@ -380,7 +381,12 @@ int16_t BlueMagicCameraController::getFrameRate() const {
 }
 
 void BlueMagicCameraController::sensorFrameRate(int16_t sensorFrameRate) {
-  videoMode(_state->getFrameRate(), sensorFrameRate, _state->getFrameWidth(), _state->getFrameHeight(), _state->getFormatFlags());
+  // The camera only uses the sensor frame rate when off-speed recording is on
+  int16_t flags = _state->getFormatFlags() & ~(FLAG_OFF_SPEED | FLAG_SENSOR_M_RATE);
+  if (sensorFrameRate != _state->getFrameRate()) {
+    flags |= FLAG_OFF_SPEED;
+  }
+  videoMode(_state->getFrameRate(), sensorFrameRate, _state->getFrameWidth(), _state->getFrameHeight(), flags);
 }
 
 int16_t BlueMagicCameraController::getSensorFrameRate() const {
