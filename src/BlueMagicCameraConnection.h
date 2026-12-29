@@ -101,6 +101,7 @@ public:
   bool available() const;
   BlueMagicConnectResult lastConnectResult() const;
   int connectedIndex() const;
+  int connectedRssi() const;
 
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);

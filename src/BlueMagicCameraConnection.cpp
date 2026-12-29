@@ -311,6 +311,12 @@ int BlueMagicCameraConnection::connectedIndex() const {
   return available() ? _connectedIndex : -1;
 }
 
+int BlueMagicCameraConnection::connectedRssi() const {
+  // Bluetooth uses 127 for unknown
+  int rssi = available() ? _client->getRssi() : 0;
+  return rssi < 127 ? rssi : 0;
+}
+
 void BlueMagicCameraConnection::setPinCodeCallback(PinCodeCallback callback) {
   _pinCodeCallback = std::move(callback);
   _cameraPinCodeCallback = nullptr;

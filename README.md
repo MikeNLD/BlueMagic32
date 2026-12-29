@@ -293,6 +293,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   bool available() const;
   BlueMagicConnectResult lastConnectResult() const;
   int connectedIndex() const;
+  int connectedRssi() const; // signal strength in dBm, 0 when it is not known
 
   void setPinCodeCallback(PinCodeCallback callback);
   void setPinCodeCallback(CameraPinCodeCallback callback);

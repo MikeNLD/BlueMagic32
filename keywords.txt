@@ -35,6 +35,7 @@ clearPairing	KEYWORD2
 codec	KEYWORD2
 connect	KEYWORD2
 connectedIndex	KEYWORD2
+connectedRssi	KEYWORD2
 custom	KEYWORD2
 disconnect	KEYWORD2
 focus	KEYWORD2
