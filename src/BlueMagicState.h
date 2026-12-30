@@ -25,7 +25,6 @@ private:
   char _lensDistance[BLUEMAGIC_LENS_DISTANCE_LENGTH + 1] = "";
   volatile uint32_t _timecodeRaw = 0;
 
-  // bool _recording = false;
   int8_t _transportMode = 0;
   uint8_t _status = 0;
 

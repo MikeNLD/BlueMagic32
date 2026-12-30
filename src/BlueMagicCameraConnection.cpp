@@ -104,7 +104,6 @@ BlueMagicCameraConnection::~BlueMagicCameraConnection() {
   if (_init) {
     BLEDevice::deinit(true);
   }
-  _init = false;
 }
 
 void BlueMagicCameraConnection::begin() {
@@ -481,9 +480,7 @@ bool BlueMagicCameraConnection::connectClient(BLEAddress address) {
 }
 
 bool BlueMagicCameraConnection::connectToServer(BLEAddress address) {
-  if (_client != nullptr) {
-    delete _client;
-  }
+  delete _client;
   if (_clientCallbacks == nullptr) {
     _clientCallbacks = new BlueMagicClientCallbacks(this);
   }

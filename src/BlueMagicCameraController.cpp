@@ -101,12 +101,7 @@ void BlueMagicCameraController::record(bool recording) {
 }
 
 void BlueMagicCameraController::toggleRecording() {
-  bool rec = isRecording();
-  uint8_t data[12] = { 255, 5, 0, 0, 10, 1, 1, 0, 0, 0, 0, 0 };
-  if (!rec) {
-    data[8] = 2;
-  }
-  write(data, 12);
+  record(!isRecording());
 }
 
 bool BlueMagicCameraController::isRecording() const {
