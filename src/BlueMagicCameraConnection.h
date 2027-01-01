@@ -71,6 +71,7 @@ public:
   void begin();
   void begin(const String &name);
   void begin(const String &name, Preferences &pref);
+  void setStorageName(const String &name);
 
   bool scan(bool active, int duration);
 
@@ -126,6 +127,7 @@ private:
   };
 
   String _name;
+  String _storageName;
   Preferences *_pref = nullptr;
   bool _ownsPref = false;
   bool _init = false;

@@ -209,6 +209,13 @@ BMDConnection.forgetCamera(1);                     // forget stored camera 1
 
 The controller object stays the same when switching cameras.
 
+The cameras are stored under the name that you pass to `begin()`, so they are gone after choosing another name. To keep them, give the storage its own name of at most 15 characters before `begin()`:
+
+```
+BMDConnection.setStorageName("MyCameras");
+BMDConnection.begin("My Remote");
+```
+
 To show which camera asks for its PIN, for example on a display, set a callback before `begin()`:
 
 ```
@@ -263,6 +270,7 @@ To forget all cameras call `BMDConnection.clearPairing();` and clear the paired 
   void begin(const String &name);
 
   void begin(const String &name, Preferences &pref);
+  void setStorageName(const String &name);
 
   bool scan(bool active, int duration);
 

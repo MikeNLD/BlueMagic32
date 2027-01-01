@@ -150,6 +150,10 @@ void BlueMagicCameraConnection::begin(const String &name) {
   _init = true;
 }
 
+void BlueMagicCameraConnection::setStorageName(const String &name) {
+  _storageName = name;
+}
+
 bool BlueMagicCameraConnection::scan(bool active, int duration) {
   if (_cameraCount > 0) {
     return false;
@@ -552,7 +556,8 @@ void BlueMagicCameraConnection::setState(CONNECTION_STATE state) {
 }
 
 void BlueMagicCameraConnection::openPreferences() {
-  _pref->begin(_name.substring(0, NVS_NS_NAME_MAX_SIZE - 1).c_str(), false);
+  const String &name = _storageName.length() > 0 ? _storageName : _name;
+  _pref->begin(name.substring(0, NVS_NS_NAME_MAX_SIZE - 1).c_str(), false);
 }
 
 void BlueMagicCameraConnection::loadCameras() {

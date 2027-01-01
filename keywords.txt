@@ -93,6 +93,7 @@ setFallbackToOtherCameras	KEYWORD2
 setConnectionInterval	KEYWORD2
 setMaxAuthFailures	KEYWORD2
 setPinCodeCallback	KEYWORD2
+setStorageName	KEYWORD2
 settingsChanged	KEYWORD2
 settingsData	KEYWORD2
 settingsDataLength	KEYWORD2
